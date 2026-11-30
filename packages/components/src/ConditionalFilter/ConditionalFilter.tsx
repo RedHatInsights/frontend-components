@@ -154,18 +154,21 @@ const ConditionalFilter = ({
     : Fragment;
 
   const getActiveComponent = (activeItem: ConditionalFilterItem) => {
-    const getPlaceholder = () =>
-      placeholder || activeItem.placeholder || intl.formatMessage(messages.conditionalFilterFilterBy, { label: String(activeItem.label) });
+    const label = String(activeItem.label);
+    const customPlaceholder = placeholder || activeItem.placeholder;
+    const getPlaceholder = () => customPlaceholder || intl.formatMessage(messages.conditionalFilterFilterBy, { label });
+    // Preserve the legacy menu ID without using translated display text.
+    const getMenuId = () => activeItem.filterValues.placeholder ?? (customPlaceholder || `Filter by ${label}`);
     if (activeItem.type === 'checkbox' && identifyComponent<CheckboxFilterProps>(activeItem.type, activeItem.filterValues)) {
-      return <CheckboxFilter placeholder={getPlaceholder()} {...activeItem.filterValues} />;
+      return <CheckboxFilter placeholder={getPlaceholder()} ouiaId={getMenuId()} {...activeItem.filterValues} />;
     } else if (activeItem.type === 'text' && identifyComponent<TextFilterProps>(activeItem.type, activeItem.filterValues)) {
       return <TextFilter placeholder={getPlaceholder()} {...activeItem.filterValues} />;
     } else if (activeItem.type === 'group' && identifyComponent<GroupFilterProps>(activeItem.type, activeItem.filterValues)) {
       return <GroupFilter placeholder={getPlaceholder()} {...activeItem.filterValues} />;
     } else if (activeItem.type === 'radio' && identifyComponent<RadioFilterProps>(activeItem.type, activeItem.filterValues)) {
-      return <RadioFilter innerRef={innerRef} placeholder={getPlaceholder()} {...activeItem.filterValues} />;
+      return <RadioFilter innerRef={innerRef} placeholder={getPlaceholder()} ouiaId={getMenuId()} {...activeItem.filterValues} />;
     } else if (activeItem.type === 'singleSelect' && identifyComponent<SingleSelectFilterProps>(activeItem.type, activeItem.filterValues)) {
-      return <SingleSelectFilter placeholder={getPlaceholder()} {...activeItem.filterValues} />;
+      return <SingleSelectFilter placeholder={getPlaceholder()} ouiaId={getMenuId()} {...activeItem.filterValues} />;
     } else if (activeItem.type === 'custom' && identifyComponent<Record<string, any>>(activeItem.type, activeItem.filterValues)) {
       const C = typeMapper.custom;
       // make sure no invalid props are passed to the Fragment element which is mapped to the custom component

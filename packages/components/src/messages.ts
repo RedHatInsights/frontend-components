@@ -440,6 +440,11 @@ export default defineMessages({
     id: 'components.tableViewToolbar.indeterminateRange',
     defaultMessage: '<range>{firstIndex} - {lastIndex}</range> of <many>many</many>',
   },
+  tableWithFilterDefaultTableName: {
+    description: 'Accessible name of the default tags table. {systemName} is the caller-supplied system name.',
+    id: 'components.tableWithFilter.defaultTableName',
+    defaultMessage: '{systemName} tags',
+  },
   tableWithFilterNoEntities: {
     description: 'Tag-selection table empty-state heading. {entityName} is the supplied name of the entity type, such as tags.',
     id: 'components.tableWithFilter.noEntities',
@@ -451,6 +456,16 @@ export default defineMessages({
     id: 'components.tableWithFilter.noMatches',
     defaultMessage: 'This filter criteria matches no {entityName}. <br></br> Try changing your filter settings.',
   },
+  tableWithFilterNoMatchingTags: {
+    description: 'Filtered-empty-state body for the default tags table. Preserve the <br></br> rich-text line break.',
+    id: 'components.tableWithFilter.noMatchingTags',
+    defaultMessage: 'This filter criteria matches no tags. <br></br> Try changing your filter settings.',
+  },
+  tableWithFilterNoTags: {
+    description: 'Empty-state heading for the default tags table.',
+    id: 'components.tableWithFilter.noTags',
+    defaultMessage: 'No tags found',
+  },
   tableWithFilterSelectNone: {
     description: 'Bulk-selection menu action that deselects all rows; zero indicates the resulting selection count.',
     id: 'components.tableWithFilter.selectNone',
@@ -460,11 +475,6 @@ export default defineMessages({
     description: 'Bulk-selection menu action for the current page. {count} is the localized number of rows on that page.',
     id: 'components.tableWithFilter.selectPage',
     defaultMessage: 'Select page ({count, number})',
-  },
-  tableWithFilterTags: {
-    description: 'Default plural entity name for the tag-selection table, inserted into its empty-state messages.',
-    id: 'components.tableWithFilter.tags',
-    defaultMessage: 'tags',
   },
   tagFilterApplicableToItems: {
     description: 'Tag option count tooltip. {count} is the number of items carrying the tag and controls plural wording and the localized number.',

@@ -20,7 +20,6 @@ export interface TagModalProps extends Omit<
   TableWithFilterProps,
   'onSelect' | 'columns' | 'pagination' | 'loaded' | 'filters' | 'onUpdateData' | 'bulkSelect'
 > {
-  title: string;
   systemName?: string;
   className?: string;
   toggleModal: (e?: React.MouseEventHandler<HTMLButtonElement> | React.MouseEvent<HTMLButtonElement, MouseEvent>, open?: boolean) => void;
@@ -28,7 +27,7 @@ export interface TagModalProps extends Omit<
   tabNames?: string[];
   onApply?: (...args: unknown[]) => void;
   rows: IRow[] | IRow[][];
-  columns: (string | ICell)[] | (string | ICell)[][];
+  columns?: (string | ICell)[] | (string | ICell)[][];
   pagination: TableWithFilterPagination | TableWithFilterPagination[];
   loaded: boolean | boolean[];
   filters?: ConditionalFilterItem[][] | ConditionalFilterItem[];
@@ -109,7 +108,7 @@ class TagModal extends Component<
       toggleModal = () => undefined,
       isOpen = false,
       rows = [],
-      columns = [{ title: intl.formatMessage(messages.tagModalName) }, { title: intl.formatMessage(messages.tagModalTagSource) }],
+      columns,
       pagination = { count: 10 },
       loaded = false,
       filters,
@@ -123,6 +122,7 @@ class TagModal extends Component<
     } = this.props;
 
     const isTabbed = Array.isArray(tabNames);
+    const defaultColumns = [{ title: intl.formatMessage(messages.tagModalName) }, { title: intl.formatMessage(messages.tagModalTagSource) }];
 
     return (
       <Modal
@@ -148,7 +148,7 @@ class TagModal extends Component<
                 >
                   {this.renderTable(
                     rows?.[key] as IRow[],
-                    columns?.[key] as ICell[],
+                    (columns?.[key] as ICell[] | undefined) ?? defaultColumns,
                     (pagination as TableWithFilterPagination[])?.[key],
                     (loaded as boolean[])?.[key],
                     (filters as ConditionalFilterItem[][])?.[key],
@@ -163,7 +163,7 @@ class TagModal extends Component<
           ) : (
             this.renderTable(
               rows,
-              columns as ICell[],
+              (columns as ICell[] | undefined) ?? defaultColumns,
               pagination as TableWithFilterPagination,
               loaded as boolean,
               filters as ConditionalFilterItem[],

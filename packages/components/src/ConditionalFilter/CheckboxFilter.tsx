@@ -23,6 +23,8 @@ export interface CheckboxFilterProps {
   value?: CheckboxFilterValue[];
   /** Optional select value placeholder. */
   placeholder?: string;
+  /** Optional automation ID for the select menu. */
+  ouiaId?: string;
   /** Optional list of available options. */
   items?: FilterItem[];
   /** Optional disabled flag. */
@@ -39,7 +41,7 @@ export interface CheckboxFilterProps {
 const CheckboxFilter = ({ items = [], value = [], onChange, isDisabled = false, ...props }: CheckboxFilterProps) => {
   const intl = useIntlWithFallback();
 
-  const { placeholder, className } = props;
+  const { placeholder, ouiaId = placeholder, className } = props;
   const [isExpanded, setExpanded] = useState(false);
 
   const onSelect = (event: React.MouseEvent<Element, MouseEvent> | React.ChangeEvent<Element> | undefined, selection: CheckboxFilterValue) => {
@@ -81,7 +83,7 @@ const CheckboxFilter = ({ items = [], value = [], onChange, isDisabled = false, 
       onOpenChange={(isExpanded) => setExpanded(isExpanded)}
       onSelect={(event, value) => onSelect(event, value)}
       isOpen={isExpanded}
-      ouiaId={placeholder}
+      ouiaId={ouiaId}
       popperProps={{ appendTo: 'inline' }}
     >
       <SelectList aria-label={intl.formatMessage(messages.checkboxFilterOptionsMenu)}>

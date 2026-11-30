@@ -61,11 +61,11 @@ const TableWithFilter = ({
   systemName,
   columns = [],
   tableProps,
-  entityName: entityNameProp,
+  entityName,
   bulkSelect,
 }: TableWithFilterProps) => {
   const intl = useIntlWithFallback();
-  const entityName = entityNameProp === undefined ? intl.formatMessage(messages.tableWithFilterTags) : entityNameProp;
+  const usesDefaultEntity = entityName === undefined;
   const onRowSelect = ({ isSelected, rowId }: { isSelected?: boolean; rowId: number }) => {
     const currRow = rows?.[rowId];
     if (currRow && onSelect) {
@@ -129,7 +129,12 @@ const TableWithFilter = ({
       {children}
       {loaded ? (
         <Table
-          aria-label={title || `${systemName} ${entityName}`}
+          aria-label={
+            title ||
+            (usesDefaultEntity
+              ? intl.formatMessage(messages.tableWithFilterDefaultTableName, { systemName: String(systemName) })
+              : `${systemName} ${entityName}`)
+          }
           variant={TableVariant.compact}
           className="ins-c-tag-modal__table"
           cells={columns}
@@ -145,13 +150,15 @@ const TableWithFilter = ({
                             <Bullseye>
                               <EmptyState
                                 headingLevel="h5"
-                                titleText={intl.formatMessage(messages.tableWithFilterNoEntities, { entityName })}
+                                titleText={intl.formatMessage(
+                                  usesDefaultEntity ? messages.tableWithFilterNoTags : messages.tableWithFilterNoEntities,
+                                  { entityName },
+                                )}
                                 variant={EmptyStateVariant.full}
                               >
                                 <EmptyStateBody>
                                   <FormattedMessage
-                                    {...messages.tableWithFilterNoMatches}
-
+                                    {...(usesDefaultEntity ? messages.tableWithFilterNoMatchingTags : messages.tableWithFilterNoMatches)}
                                     values={{ entityName, br: () => <br /> }}
                                   />
                                 </EmptyStateBody>
