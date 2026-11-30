@@ -124,6 +124,9 @@ export type FilterConfig =
       type: 'select';
       id: string;
       label: string;
+      /** When true, renders a single-select dropdown instead of a checkbox multi-select */
+      singleSelect?: boolean;
+      placeholder?: string;
       options: Array<{ id: string; label: string }>;
     }
   | {

@@ -2,13 +2,15 @@
  * TableViewFilters Component
  *
  * Renders filter controls based on configuration.
- * Normalizes filter types (search → text, select → checkbox) internally.
+ * Normalizes filter types (search → text, select → checkbox) internally,
+ * except for single-select filters which render as non-checkbox dropdowns.
  */
 
 import React, { useMemo } from 'react';
 import DataViewFilters from '@patternfly/react-data-view/dist/cjs/DataViewFilters';
 import { DataViewTextFilter } from '@patternfly/react-data-view/dist/dynamic/DataViewTextFilter';
 import { DataViewCheckboxFilter } from '@patternfly/react-data-view/dist/dynamic/DataViewCheckboxFilter';
+import { TableViewSingleSelectFilter } from './TableViewSingleSelectFilter';
 import type { FilterConfig, FilterState } from '../types';
 
 export interface TableViewFiltersProps {
@@ -33,7 +35,7 @@ export const TableViewFilters: React.FC<TableViewFiltersProps> = ({ filterConfig
         if (config.type === 'search') {
           return { ...config, type: 'text' as const, label: config.placeholder ?? 'Search' };
         }
-        if (config.type === 'select') {
+        if (config.type === 'select' && !config.singleSelect) {
           return { ...config, type: 'checkbox' as const };
         }
         return config;
@@ -68,6 +70,22 @@ export const TableViewFilters: React.FC<TableViewFiltersProps> = ({ filterConfig
           }));
           return (
             <DataViewCheckboxFilter
+              key={config.id}
+              filterId={config.id}
+              title={config.label}
+              placeholder={config.placeholder || `Filter by ${config.label.toLowerCase()}...`}
+              options={mappedOptions}
+            />
+          );
+        }
+        if (config.type === 'select') {
+          // Single-select: config.singleSelect is true (non-singleSelect already normalized to 'checkbox')
+          const mappedOptions = config.options.map((opt) => ({
+            value: opt.id,
+            label: opt.label,
+          }));
+          return (
+            <TableViewSingleSelectFilter
               key={config.id}
               filterId={config.id}
               title={config.label}

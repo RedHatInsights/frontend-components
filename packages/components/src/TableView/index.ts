@@ -62,4 +62,9 @@ export {
 } from './components/TableViewEmptyState';
 export { TableViewSkeleton, type TableViewSkeletonProps } from './components/TableViewSkeleton';
 export { TableViewFilters, type TableViewFiltersProps } from './components/TableViewFilters';
+export {
+  TableViewSingleSelectFilter,
+  type TableViewSingleSelectFilterProps,
+  type SingleSelectFilterOption,
+} from './components/TableViewSingleSelectFilter';
 export { TableViewToolbar, type TableViewToolbarProps } from './components/TableViewToolbar';
