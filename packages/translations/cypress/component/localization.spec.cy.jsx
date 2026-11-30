@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { mount } from 'cypress/react18';
+import { mount } from 'cypress/react';
 import { IntlProvider } from 'react-intl';
 import { FormattedMessage, useIntlWithFallback } from '../../src/localization';
 import { setLoader } from '../fixtures/loadMessages';
