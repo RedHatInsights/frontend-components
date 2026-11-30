@@ -1,3 +1,7 @@
+## 3.3.18 (2026-11-30)
+
+This was a version bump only for @redhat-cloud-services/eslint-config-redhat-cloud-services to align it with other projects, there were no code changes.
+
 ## 3.3.17 (2026-11-18)
 
 ### 🩹 Fixes

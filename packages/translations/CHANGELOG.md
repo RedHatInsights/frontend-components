@@ -1,3 +1,26 @@
+# 5.0.0 (2026-11-30)
+
+### 🚀 Features
+
+- ⚠️  **@redhat-cloud-services/frontend-components-translations:** load library catalogs on demand ([42c8524d](https://github.com/RedHatInsights/frontend-components/commit/42c8524d))
+
+### 🩹 Fixes
+
+- **@redhat-cloud-services/frontend-components-translations:** address runtime review findings ([8f1e2322](https://github.com/RedHatInsights/frontend-components/commit/8f1e2322))
+
+### ⚠️  Breaking Changes
+
+- **@redhat-cloud-services/frontend-components-translations:** load library catalogs on demand  ([42c8524d](https://github.com/RedHatInsights/frontend-components/commit/42c8524d))
+  remove the synchronous translatedMessages/translatedMessages deep export.
+  Use IntlProvider for lazy bundled messages or supply your own messages prop.
+  Remove the legacy bundled Czech catalog; caller-supplied Czech messages remain supported.
+
+### ❤️ Thank You
+
+- gpt-6.1-sol
+- gpt-6.2-sol
+- Petr Šimon
+
 ## 4.5.18 (2026-11-18)
 
 ### 🧱 Updated Dependencies
