@@ -23,6 +23,8 @@ export interface SingleSelectFilterProps {
   ) => void;
   /** Optional select value placeholder. */
   placeholder?: string;
+  /** Optional automation ID for the select menu. */
+  ouiaId?: string;
   /** Optional list of selected values. */
   value?: string | FilterValue | Record<string, any>;
   /** Input element react ref for TextFilter */
@@ -37,7 +39,7 @@ export interface SingleSelectFilterProps {
 const SingleSelectFilter = ({ items = [], onChange = () => undefined, isDisabled = false, ...props }: SingleSelectFilterProps) => {
   const intl = useIntlWithFallback();
 
-  const { placeholder, className, value } = props;
+  const { placeholder, ouiaId = placeholder, className, value } = props;
   const [isExpanded, setExpanded] = useState(false);
 
   const calculateSelected = () => {
@@ -70,7 +72,7 @@ const SingleSelectFilter = ({ items = [], onChange = () => undefined, isDisabled
       onOpenChange={(value) => setExpanded(value)}
       onSelect={(event, value) => onSelect(event, value as string | FilterValue)}
       isOpen={isExpanded}
-      ouiaId={placeholder}
+      ouiaId={ouiaId}
       selected={checkedValue}
     >
       <SelectList aria-label={intl.formatMessage(messages.singleSelectFilterOptionsMenu)}>

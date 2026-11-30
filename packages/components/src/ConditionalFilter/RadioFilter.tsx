@@ -24,6 +24,8 @@ export interface RadioFilterProps {
   ) => void;
   /** Optional select value placeholder. */
   placeholder?: string;
+  /** Optional automation ID for the select menu. */
+  ouiaId?: string;
   /** Optional list of selected values. */
   value?: string | FilterValue | Record<string, any>;
   /** Input element react ref for TextFilter */
@@ -38,7 +40,7 @@ export interface RadioFilterProps {
 const RadioFilter = ({ items = [], onChange = () => undefined, isDisabled = false, ...props }: RadioFilterProps) => {
   const intl = useIntlWithFallback();
 
-  const { placeholder, className, value } = props;
+  const { placeholder, ouiaId = placeholder, className, value } = props;
   const [isExpanded, setExpanded] = useState(false);
 
   const calculateSelected = () => {
@@ -71,7 +73,7 @@ const RadioFilter = ({ items = [], onChange = () => undefined, isDisabled = fals
       onOpenChange={(value) => setExpanded(value)}
       onSelect={(event, value) => onSelect(event, value as string | FilterValue)}
       isOpen={isExpanded}
-      ouiaId={placeholder}
+      ouiaId={ouiaId}
       popperProps={{ appendTo: 'inline' }}
     >
       <SelectList aria-label={intl.formatMessage(messages.radioFilterOptionsMenu)}>
