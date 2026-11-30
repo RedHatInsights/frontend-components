@@ -47,7 +47,7 @@ export interface TableViewSingleSelectFilterProps {
  * Designed to work inside DataViewFilters, which injects
  * `showToolbarItem`, `onChange`, and `value` via cloneElement.
  */
-export const TableViewSingleSelectFilter: React.FC<TableViewSingleSelectFilterProps> = ({
+export const TableViewSingleSelectFilter = ({
   filterId,
   title,
   placeholder,
@@ -57,7 +57,7 @@ export const TableViewSingleSelectFilter: React.FC<TableViewSingleSelectFilterPr
   showToolbarItem,
   onChange,
   value,
-}) => {
+}: TableViewSingleSelectFilterProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -102,7 +102,7 @@ export const TableViewSingleSelectFilter: React.FC<TableViewSingleSelectFilterPr
     return () => {
       window.removeEventListener('click', handleClickOutside);
     };
-  }, [isOpen]); // eslint-disable-line
+  }, [isOpen]);
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
     if (isOpen && event.key === 'Escape') {

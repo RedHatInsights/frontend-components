@@ -48,9 +48,7 @@ describe('TableViewSingleSelectFilter', () => {
 
   it('clears selection when clicking the already-selected option', () => {
     const onChange = jest.fn();
-    render(
-      <TableViewSingleSelectFilter filterId="type" title="Type" options={defaultOptions} onChange={onChange} value="human" />,
-    );
+    render(<TableViewSingleSelectFilter filterId="type" title="Type" options={defaultOptions} onChange={onChange} value="human" />);
 
     const toggle = screen.getByRole('button', { name: /Type/i });
     act(() => {

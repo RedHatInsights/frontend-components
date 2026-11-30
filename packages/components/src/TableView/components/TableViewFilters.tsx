@@ -26,7 +26,7 @@ export interface TableViewFiltersProps {
  * Renders filter controls for TableView.
  * Normalizes 'search' → 'text' and 'select' → 'checkbox' internally.
  */
-export const TableViewFilters: React.FC<TableViewFiltersProps> = ({ filterConfig, filters, onFiltersChange }) => {
+export const TableViewFilters = ({ filterConfig, filters, onFiltersChange }: TableViewFiltersProps) => {
   // Normalize filter config - reduce 4 types to 2 (text vs checkbox)
   // For 'search' type: derive label from placeholder so DataViewTextFilter gets a proper title/aria-label
   const normalizedFilterConfig = useMemo(
