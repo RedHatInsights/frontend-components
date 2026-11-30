@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { act } from 'react';
 import { TableViewSingleSelectFilter } from './TableViewSingleSelectFilter';
@@ -8,11 +8,6 @@ const defaultOptions = [
   { value: 'human', label: 'Human' },
   { value: 'service-account', label: 'Service account' },
 ];
-
-const getToggle = () => {
-  const buttons = screen.getAllByRole('button');
-  return buttons.find((btn) => btn.textContent?.includes('Type') || btn.textContent?.includes('Filter by type'));
-};
 
 describe('TableViewSingleSelectFilter', () => {
   it('renders with title as toggle text when no placeholder', () => {
@@ -28,10 +23,9 @@ describe('TableViewSingleSelectFilter', () => {
   it('opens dropdown menu on toggle click', () => {
     render(<TableViewSingleSelectFilter filterId="type" title="Type" options={defaultOptions} />);
 
-    const toggle = getToggle();
-    expect(toggle).toBeTruthy();
+    const toggle = screen.getByRole('button', { name: /Type/i });
     act(() => {
-      userEvent.click(toggle!);
+      userEvent.click(toggle);
     });
     expect(screen.getByText('Human')).toBeInTheDocument();
     expect(screen.getByText('Service account')).toBeInTheDocument();
@@ -41,9 +35,9 @@ describe('TableViewSingleSelectFilter', () => {
     const onChange = jest.fn();
     render(<TableViewSingleSelectFilter filterId="type" title="Type" options={defaultOptions} onChange={onChange} />);
 
-    const toggle = getToggle();
+    const toggle = screen.getByRole('button', { name: /Type/i });
     act(() => {
-      userEvent.click(toggle!);
+      userEvent.click(toggle);
     });
     act(() => {
       userEvent.click(screen.getByText('Human'));
@@ -54,35 +48,34 @@ describe('TableViewSingleSelectFilter', () => {
 
   it('clears selection when clicking the already-selected option', () => {
     const onChange = jest.fn();
-    const { container } = render(
+    render(
       <TableViewSingleSelectFilter filterId="type" title="Type" options={defaultOptions} onChange={onChange} value="human" />,
     );
 
-    const toggle = getToggle();
+    const toggle = screen.getByRole('button', { name: /Type/i });
     act(() => {
-      userEvent.click(toggle!);
+      userEvent.click(toggle);
     });
-    // Find the menu item button by its data-ouia-component-id
-    const menuItemLi = container.querySelector('[data-ouia-component-id="TableViewSingleSelectFilter-filter-item-human"]');
-    expect(menuItemLi).toBeTruthy();
-    // PF MenuItem renders a <button> inside the <li> — click that
-    const menuItemBtn = menuItemLi!.querySelector('button') || menuItemLi!;
+    // When value is set, "Human" appears in both the badge and the menu.
+    // Target the menu item text specifically via the listbox.
+    const listbox = screen.getByRole('listbox');
+    const humanMenuItem = within(listbox).getByText('Human');
     act(() => {
-      userEvent.click(menuItemBtn);
+      userEvent.click(humanMenuItem);
     });
 
     expect(onChange).toHaveBeenCalledWith(undefined, undefined);
   });
 
   it('does not render checkbox indicators in menu items', () => {
-    const { container } = render(<TableViewSingleSelectFilter filterId="type" title="Type" options={defaultOptions} value="human" />);
+    render(<TableViewSingleSelectFilter filterId="type" title="Type" options={defaultOptions} value="human" />);
 
-    const toggle = getToggle();
+    const toggle = screen.getByRole('button', { name: /Type/i });
     act(() => {
-      userEvent.click(toggle!);
+      userEvent.click(toggle);
     });
-    const checkboxes = container.querySelectorAll('input[type="checkbox"]');
-    expect(checkboxes.length).toBe(0);
+    const checkboxes = screen.queryAllByRole('checkbox');
+    expect(checkboxes).toHaveLength(0);
   });
 
   it('renders no chips when no value selected', () => {
@@ -95,12 +88,57 @@ describe('TableViewSingleSelectFilter', () => {
   it('renders with all provided options in menu', () => {
     render(<TableViewSingleSelectFilter filterId="type" title="Type" options={defaultOptions} />);
 
-    const toggle = getToggle();
+    const toggle = screen.getByRole('button', { name: /Type/i });
     act(() => {
-      userEvent.click(toggle!);
+      userEvent.click(toggle);
     });
 
     expect(screen.getByText('Human')).toBeInTheDocument();
     expect(screen.getByText('Service account')).toBeInTheDocument();
+  });
+
+  it('closes dropdown on Escape key and returns focus to toggle', () => {
+    render(<TableViewSingleSelectFilter filterId="type" title="Type" options={defaultOptions} />);
+
+    const toggle = screen.getByRole('button', { name: /Type/i });
+    act(() => {
+      userEvent.click(toggle);
+    });
+    expect(screen.getByText('Human')).toBeInTheDocument();
+
+    // Dispatch Escape on the toggle (which is inside the container with onKeyDown)
+    act(() => {
+      fireEvent.keyDown(toggle, { key: 'Escape', code: 'Escape' });
+    });
+
+    // After Escape, menu should close and focus should be on the toggle
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(document.activeElement).toBe(toggle);
+  });
+
+  it('restores focus to toggle after selecting an option', () => {
+    const onChange = jest.fn();
+    render(<TableViewSingleSelectFilter filterId="type" title="Type" options={defaultOptions} onChange={onChange} />);
+
+    const toggle = screen.getByRole('button', { name: /Type/i });
+    act(() => {
+      userEvent.click(toggle);
+    });
+    act(() => {
+      userEvent.click(screen.getByText('Human'));
+    });
+
+    expect(document.activeElement).toBe(toggle);
+  });
+
+  it('uses listbox role for accessible single-select semantics', () => {
+    render(<TableViewSingleSelectFilter filterId="type" title="Type" options={defaultOptions} />);
+
+    const toggle = screen.getByRole('button', { name: /Type/i });
+    act(() => {
+      userEvent.click(toggle);
+    });
+
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
   });
 });

@@ -86,6 +86,7 @@ export const TableViewSingleSelectFilter: React.FC<TableViewSingleSelectFilterPr
       onChange?.(event, selectedValue);
     }
     setIsOpen(false);
+    toggleRef.current?.focus();
   };
 
   const handleClickOutside = (event: MouseEvent) =>
@@ -103,6 +104,14 @@ export const TableViewSingleSelectFilter: React.FC<TableViewSingleSelectFilterPr
     };
   }, [isOpen]); // eslint-disable-line
 
+  const handleKeyDown = (event: React.KeyboardEvent) => {
+    if (isOpen && event.key === 'Escape') {
+      event.stopPropagation();
+      setIsOpen(false);
+      toggleRef.current?.focus();
+    }
+  };
+
   const selectedOption = normalizedOptions.find((opt) => opt.value === value);
   const chipLabels = selectedOption ? [{ key: selectedOption.value, node: selectedOption.label }] : [];
 
@@ -114,7 +123,7 @@ export const TableViewSingleSelectFilter: React.FC<TableViewSingleSelectFilterPr
       categoryName={title}
       showToolbarItem={showToolbarItem}
     >
-      <div ref={containerRef}>
+      <div ref={containerRef} onKeyDown={handleKeyDown}>
         <Popper
           trigger={
             <MenuToggle
@@ -122,6 +131,7 @@ export const TableViewSingleSelectFilter: React.FC<TableViewSingleSelectFilterPr
               ref={toggleRef}
               onClick={handleToggleClick}
               isExpanded={isOpen}
+              aria-haspopup="listbox"
               icon={showIcon ? <FilterIcon /> : undefined}
               badge={
                 value && selectedOption ? (
@@ -137,9 +147,9 @@ export const TableViewSingleSelectFilter: React.FC<TableViewSingleSelectFilterPr
           }
           triggerRef={toggleRef}
           popper={
-            <Menu ref={menuRef} ouiaId={`${ouiaId}-menu`} onSelect={handleSelect} selected={value}>
+            <Menu ref={menuRef} ouiaId={`${ouiaId}-menu`} onSelect={handleSelect} selected={value} role="listbox">
               <MenuContent>
-                <MenuList>
+                <MenuList aria-label={`${title ?? filterId} filter options`}>
                   {normalizedOptions.map((option) => (
                     <MenuItem
                       data-ouia-component-id={`${ouiaId}-filter-item-${option.value}`}

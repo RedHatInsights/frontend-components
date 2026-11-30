@@ -23,7 +23,17 @@ describe('TableViewFilters', () => {
 
       render(<TableViewFilters filterConfig={filterConfig} filters={filters} onFiltersChange={jest.fn()} />);
 
+      // Verify the filter renders with the Status label
       expect(screen.getByText('Status')).toBeInTheDocument();
+
+      // Open the checkbox filter dropdown via its placeholder toggle
+      const filterToggle = screen.getByRole('button', { name: /Filter by status/i });
+      act(() => {
+        userEvent.click(filterToggle);
+      });
+      // Verify options are visible (checkbox multi-select)
+      expect(screen.getByText('Active')).toBeInTheDocument();
+      expect(screen.getByText('Inactive')).toBeInTheDocument();
     });
 
     it('renders text filter type correctly', () => {
@@ -77,18 +87,18 @@ describe('TableViewFilters', () => {
     it('does not render checkboxes for single-select filter', () => {
       const filters: FilterState = {};
 
-      const { container } = render(<TableViewFilters filterConfig={singleSelectConfig} filters={filters} onFiltersChange={jest.fn()} />);
+      render(<TableViewFilters filterConfig={singleSelectConfig} filters={filters} onFiltersChange={jest.fn()} />);
 
-      // Open the dropdown
-      const toggleButtons = screen.getAllByRole('button');
-      const optionsToggle = toggleButtons.find((btn) => btn.textContent?.includes('Filter by type'));
-      if (optionsToggle) {
-        act(() => {
-          userEvent.click(optionsToggle);
-        });
-        const checkboxes = container.querySelectorAll('input[type="checkbox"]');
-        expect(checkboxes.length).toBe(0);
-      }
+      // Open the dropdown unconditionally with accessible query
+      const toggle = screen.getByRole('button', { name: /Filter by type/i });
+      act(() => {
+        userEvent.click(toggle);
+      });
+      // Verify options are visible
+      expect(screen.getByText('Human')).toBeInTheDocument();
+      // Assert no checkboxes
+      const checkboxes = screen.queryAllByRole('checkbox');
+      expect(checkboxes).toHaveLength(0);
     });
 
     it('calls onFiltersChange with merged state on selection', () => {
@@ -97,21 +107,18 @@ describe('TableViewFilters', () => {
 
       render(<TableViewFilters filterConfig={singleSelectConfig} filters={filters} onFiltersChange={onFiltersChange} />);
 
-      // Find and click the toggle to open menu
-      const toggleButtons = screen.getAllByRole('button');
-      const optionsToggle = toggleButtons.find((btn) => btn.textContent?.includes('Filter by type'));
-      if (optionsToggle) {
-        act(() => {
-          userEvent.click(optionsToggle);
-        });
-        act(() => {
-          userEvent.click(screen.getByText('Human'));
-        });
+      // Open dropdown unconditionally
+      const toggle = screen.getByRole('button', { name: /Filter by type/i });
+      act(() => {
+        userEvent.click(toggle);
+      });
+      act(() => {
+        userEvent.click(screen.getByText('Human'));
+      });
 
-        expect(onFiltersChange).toHaveBeenCalled();
-        const calledWith = onFiltersChange.mock.calls[0][0];
-        expect(calledWith.type).toBe('human');
-      }
+      expect(onFiltersChange).toHaveBeenCalled();
+      const calledWith = onFiltersChange.mock.calls[0][0];
+      expect(calledWith.type).toBe('human');
     });
 
     it('preserves existing filters when adding single-select value', () => {
@@ -120,21 +127,18 @@ describe('TableViewFilters', () => {
 
       render(<TableViewFilters filterConfig={singleSelectConfig} filters={filters} onFiltersChange={onFiltersChange} />);
 
-      const toggleButtons = screen.getAllByRole('button');
-      const optionsToggle = toggleButtons.find((btn) => btn.textContent?.includes('Filter by type'));
-      if (optionsToggle) {
-        act(() => {
-          userEvent.click(optionsToggle);
-        });
-        act(() => {
-          userEvent.click(screen.getByText('Service account'));
-        });
+      const toggle = screen.getByRole('button', { name: /Filter by type/i });
+      act(() => {
+        userEvent.click(toggle);
+      });
+      act(() => {
+        userEvent.click(screen.getByText('Service account'));
+      });
 
-        expect(onFiltersChange).toHaveBeenCalled();
-        const calledWith = onFiltersChange.mock.calls[0][0];
-        expect(calledWith.name).toBe('test');
-        expect(calledWith.type).toBe('service-account');
-      }
+      expect(onFiltersChange).toHaveBeenCalled();
+      const calledWith = onFiltersChange.mock.calls[0][0];
+      expect(calledWith.name).toBe('test');
+      expect(calledWith.type).toBe('service-account');
     });
   });
 
