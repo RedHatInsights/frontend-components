@@ -15,7 +15,7 @@ The legacy synchronous `translatedMessages/translatedMessages` deep export is re
 
 ## How library UI is translated
 
-Library components follow the nearest react-intl provider's locale and load their own catalog. No app wiring is needed. The app's provider messages override library strings; its formats, time zone and error handling remain in control. Chrome's `data-console-language` attribute on `<html>` carries the requested locale and triggers an early preload when the library module starts. This is separate from `<html lang>`, which describes Chrome's rendered text and stays English when its catalog is unavailable.
+Library components that adopt the localization helpers follow the nearest react-intl provider's locale and load their own catalog without app wiring. Upgrading this package alone does not localize components that have not adopted the helpers. The app's provider messages override library strings; its formats, time zone and error handling remain in control. The helpers use Chrome's `data-console-language` attribute on `<html>` to preload the requested catalog when the module starts. This hint does not set the rendering locale and is separate from `<html lang>`, which describes Chrome's rendered text.
 
 ### Limitations
 

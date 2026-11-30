@@ -8,6 +8,8 @@ jest.mock('./locales/pt-BR.json', () => ({ 'default.save': 'Salvar (pt-BR)' }), 
 jest.mock('./locales/zh-CN.json', () => ({ 'default.save': '保存' }), { virtual: true });
 jest.mock('./locales/en.json', () => ({ 'default.save': 'must not load' }), { virtual: true });
 jest.mock('./locales/en-US.json', () => ({ 'default.save': 'must not load' }), { virtual: true });
+// Use private-use language subtags where assertions depend on an absent file.
+jest.mock('./locales/qaa.json', () => ({ 'default.save': 'Base catalog' }), { virtual: true });
 
 describe('loadMessages', () => {
   test('loads a delivered locale file', async () => {
@@ -22,18 +24,15 @@ describe('loadMessages', () => {
     await expect(loadMessages('pt-BR')).resolves.toEqual({ 'default.save': 'Salvar (pt-BR)' });
   });
 
-  test.each([
-    ['fr-CA', 'Enregistrer'],
-    ['pt-PT', 'Salvar (pt)'],
-  ])('falls back from %s to its base language', async (locale, expected) => {
-    await expect(loadMessages(locale)).resolves.toEqual({ 'default.save': expected });
+  test('falls back to the base language when the requested regional catalog is absent', async () => {
+    await expect(loadMessages('qaa-CA')).resolves.toEqual({ 'default.save': 'Base catalog' });
   });
 
   test.each(['en', 'en-US', 'EN-gb'])('loads nothing for English variant %s', async (locale) => {
     await expect(loadMessages(locale)).resolves.toBeUndefined();
   });
 
-  test.each(['de', 'zh-TW'])('resolves undefined for undelivered %s', async (locale) => {
+  test.each(['qab', 'qab-TW'])('resolves undefined for undelivered %s', async (locale) => {
     await expect(loadMessages(locale)).resolves.toBeUndefined();
   });
 
