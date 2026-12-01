@@ -1,3 +1,13 @@
+## 7.12.0 (2026-12-01)
+
+### 🚀 Features
+
+- **@redhat-cloud-services/frontend-components:** add single-select filter to TableView ([#2502](https://github.com/RedHatInsights/frontend-components/pull/2502))
+
+### ❤️ Thank You
+
+- Řehoř
+
 ## 7.11.1 (2026-11-30)
 
 ### 🚀 Features
