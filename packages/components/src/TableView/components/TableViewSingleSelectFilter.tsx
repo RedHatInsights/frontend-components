@@ -66,14 +66,9 @@ export const TableViewSingleSelectFilter = ({
 }: TableViewSingleSelectFilterProps) => {
   const [isOpen, setIsOpen] = useState(false);
 
-  const normalizedOptions = options.map((option) =>
-    typeof option === 'string' ? { label: option, value: option } : option,
-  );
+  const normalizedOptions = options.map((option) => (typeof option === 'string' ? { label: option, value: option } : option));
 
-  const handleSelect = (
-    _event: React.MouseEvent<Element, MouseEvent> | undefined,
-    itemId: string | number | undefined,
-  ) => {
+  const handleSelect = (_event: React.MouseEvent<Element, MouseEvent> | undefined, itemId: string | number | undefined) => {
     const selectedValue = String(itemId);
     if (selectedValue === value) {
       // Clicking the same item clears the selection
@@ -85,7 +80,7 @@ export const TableViewSingleSelectFilter = ({
   };
 
   const selectedOption = normalizedOptions.find((opt) => opt.value === value);
-  const chipLabels = selectedOption ? [{ key: selectedOption.value, node: selectedOption.label }] : [];
+  const chipLabels = value ? [{ key: selectedOption?.value ?? value, node: selectedOption?.label ?? value }] : [];
 
   return (
     <ToolbarFilter
@@ -109,9 +104,9 @@ export const TableViewSingleSelectFilter = ({
             isExpanded={isOpen}
             icon={showIcon ? <FilterIcon /> : undefined}
             badge={
-              value && selectedOption ? (
+              value ? (
                 <Badge data-ouia-component-id={`${ouiaId}-badge`} isRead>
-                  {selectedOption.label}
+                  {selectedOption?.label ?? value}
                 </Badge>
               ) : undefined
             }

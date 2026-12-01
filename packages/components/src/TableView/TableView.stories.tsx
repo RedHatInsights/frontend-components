@@ -2795,29 +2795,26 @@ const mixedFilterApiSpy = fn();
  * A self-contained table with text + checkbox + single-select filters.
  * Used by the SingleSelectFilter stories to verify interaction and value semantics.
  */
-const MixedFilterTable: React.FC = () => {
+const MixedFilterTable = () => {
   const [data, setData] = useState<MockRole[] | undefined>(undefined);
   const [totalCount, setTotalCount] = useState(0);
 
-  const handleStaleData = useCallback(
-    async (apiParams: ApiParams) => {
-      setData(undefined);
-      try {
-        const json = await simulateApi(allMockRoles, apiParams, {});
-        mixedFilterApiSpy({
-          nameFilter: typeof apiParams.filters.name === 'string' ? apiParams.filters.name : '',
-          typeFilter: apiParams.filters.type,
-          accessFilter: apiParams.filters.access,
-        });
-        setData(json.data);
-        setTotalCount(json.meta.count);
-      } catch {
-        setData([]);
-        setTotalCount(0);
-      }
-    },
-    [],
-  );
+  const handleStaleData = useCallback(async (apiParams: ApiParams) => {
+    setData(undefined);
+    try {
+      const json = await simulateApi(allMockRoles, apiParams, {});
+      mixedFilterApiSpy({
+        nameFilter: typeof apiParams.filters.name === 'string' ? apiParams.filters.name : '',
+        typeFilter: apiParams.filters.type,
+        accessFilter: apiParams.filters.access,
+      });
+      setData(json.data);
+      setTotalCount(json.meta.count);
+    } catch {
+      setData([]);
+      setTotalCount(0);
+    }
+  }, []);
 
   const tableState = useTableState<typeof columns, MockRole, SortableColumnId, never>({
     columns,
@@ -2935,8 +2932,10 @@ export const SingleSelectFilter: StoryObj<typeof MixedFilterTable> = {
         expect(within(document.body).queryByText('Admin default')).not.toBeInTheDocument();
       });
 
-      // Value was NOT cleared — the chip "Platform default" is still present
-      expect(canvas.queryByText('Platform default')).toBeInTheDocument();
+      // Value was NOT cleared — the badge still shows "Platform default"
+      const badge = queryByOuiaId(canvasElement, 'TableViewSingleSelectFilter-badge');
+      expect(badge).toBeTruthy();
+      expect(badge).toHaveTextContent('Platform default');
     });
 
     await step('Clearing single-select chip preserves another filter', async () => {
@@ -2966,9 +2965,7 @@ export const SingleSelectFilter: StoryObj<typeof MixedFilterTable> = {
 
       // Now clear the Access chip via its close button
       // The chip group for "Access" contains a "Platform default" label chip
-      const chipCloseButtons = canvasElement.querySelectorAll(
-        '.pf-v6-c-label__actions button',
-      );
+      const chipCloseButtons = canvasElement.querySelectorAll('.pf-v6-c-label__actions button');
       // Find the close button next to the "Platform default" chip
       const platformChipClose = Array.from(chipCloseButtons).find((btn) => {
         const label = btn.closest('.pf-v6-c-label');
