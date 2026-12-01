@@ -1,0 +1,28 @@
+name: Validate locale catalogs
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/locale-validation.yml
+      - i18n/**
+      - locales/**
+      - packages/*/src/**
+      - packages/*/package.json
+      - packages/translations/project.json
+      - nx.json
+      - package.json
+      - package-lock.json
+      - .npmrc
+      - .nvmrc
+
+permissions: {}
+
+jobs:
+  validate:
+    uses: RedHatInsights/i18n-tooling/.github/workflows/i18n-validate.yml@47516182fcae7788c324addc2299fbd7007d8fb7
+    with:
+      package-manager: npm
+      validation-config: i18n/catalog-validation.json
+      node-version: '24.22.1'
+    permissions:
+      contents: read
