@@ -1,10 +1,10 @@
 import { LogType, fecLogger } from '@redhat-cloud-services/frontend-components-config-utilities';
+import { globSync } from 'tinyglobby';
 import path from 'path';
 import createConfig, { CreateConfigOptions } from './createConfig';
 import createPlugins, { CreatePluginsOptions } from './createPlugins';
 import { hasFEOFeaturesEnabled, readFrontendCRD } from '@redhat-cloud-services/frontend-components-config-utilities/feo/crd-check';
 import { FrontendCRD } from '@redhat-cloud-services/frontend-components-config-utilities/feo/feo-types';
-const { sync } = require('glob');
 export * from './createConfig';
 export * from './createPlugins';
 
@@ -14,7 +14,7 @@ export type FecWebpackConfiguration = WebpackConfiguration;
 const getAppEntry = (rootFolder: string, isProd?: boolean) => {
   // Use entry-dev if it exists
   if (!isProd) {
-    const entries = sync('src/entry-dev.{js,jsx,ts,tsx}', { cwd: rootFolder });
+    const entries = globSync('src/entry-dev.{js,jsx,ts,tsx}', { cwd: rootFolder }).sort((a, b) => a.localeCompare(b, 'en'));
     if (entries.length > 1) {
       fecLogger(LogType.warn, `Found multiple entry-dev files. Using: ${entries[0]}`);
     }
@@ -24,7 +24,7 @@ const getAppEntry = (rootFolder: string, isProd?: boolean) => {
     }
   }
 
-  const entries = sync('src/entry.{js,jsx,ts,tsx}', { cwd: rootFolder });
+  const entries = globSync('src/entry.{js,jsx,ts,tsx}', { cwd: rootFolder }).sort((a, b) => a.localeCompare(b, 'en'));
   if (entries.length > 1) {
     fecLogger(LogType.warn, `Found multiple entry files. Using: ${entries[0]}`);
   }
