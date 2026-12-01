@@ -1,5 +1,5 @@
 import path from 'path';
-import * as glob from 'glob';
+import { globSync } from 'tinyglobby';
 import chalk from 'chalk';
 
 function logWarning(message: string) {
@@ -15,7 +15,7 @@ function logWarning(message: string) {
 const searchIgnoredStyles = (root: string, ...paths: string[]) => {
   const modulesPaths = [path.join(root, 'node_modules/@patternfly/react-styles'), ...paths.map((path) => `${path}/@patternfly/react-styles`)];
   const result = modulesPaths
-    .map((modulesPath) => glob.sync(`${modulesPath}/**/*.css`))
+    .map((modulesPath) => globSync(`${modulesPath}/**/*.css`, { absolute: true }))
     .flat()
     .reduce(
       (acc, curr) => ({

@@ -1,12 +1,12 @@
 import generatePFSharedAssetsList from './generate-pf-shared-assets-list';
-import * as glob from 'glob';
+import * as tinyglobby from 'tinyglobby';
 import * as fs from 'fs';
 
 // Mock dependencies
-jest.mock('glob');
+jest.mock('tinyglobby');
 jest.mock('fs');
 
-const mockGlob = glob as jest.Mocked<typeof glob>;
+const mockTinyglobby = jest.mocked(tinyglobby);
 const mockFs = fs as jest.Mocked<typeof fs>;
 
 describe('generatePFSharedAssetsList', () => {
@@ -36,7 +36,7 @@ describe('generatePFSharedAssetsList', () => {
     mockFs.readFileSync.mockReturnValue(JSON.stringify(mockPackageJson));
 
     // Mock glob results
-    mockGlob.sync
+    mockTinyglobby.globSync
       .mockReturnValueOnce([
         '/test/node_modules/@patternfly/react-core/dist/dynamic/Button/package.json',
         '/test/node_modules/@patternfly/react-core/dist/dynamic/Card/package.json',
@@ -110,7 +110,7 @@ describe('generatePFSharedAssetsList', () => {
       },
     };
     mockFs.readFileSync.mockReturnValue(JSON.stringify(mockPackageJson));
-    mockGlob.sync.mockReturnValue([]);
+    mockTinyglobby.globSync.mockReturnValue([]);
 
     const result = generatePFSharedAssetsList('/test');
 
@@ -133,7 +133,7 @@ describe('generatePFSharedAssetsList', () => {
       },
     };
     mockFs.readFileSync.mockReturnValue(JSON.stringify(mockPackageJson));
-    mockGlob.sync.mockReturnValue([]);
+    mockTinyglobby.globSync.mockReturnValue([]);
 
     const result = generatePFSharedAssetsList('/test');
 
@@ -151,7 +151,7 @@ describe('generatePFSharedAssetsList', () => {
       },
     };
     mockFs.readFileSync.mockReturnValue(JSON.stringify(mockPackageJson));
-    mockGlob.sync.mockReturnValue([]);
+    mockTinyglobby.globSync.mockReturnValue([]);
 
     const result = generatePFSharedAssetsList('/test');
 
@@ -168,14 +168,18 @@ describe('generatePFSharedAssetsList', () => {
       },
     };
     mockFs.readFileSync.mockReturnValue(JSON.stringify(mockPackageJson));
-    mockGlob.sync.mockReturnValue([]);
+    mockTinyglobby.globSync.mockReturnValue([]);
 
     // Act - Execute the function under test
     generatePFSharedAssetsList('/custom/root');
 
     // Assert - Verify behavior
-    expect(mockGlob.sync).toHaveBeenCalledWith('/custom/root/node_modules/@patternfly/react-core/dist/dynamic/*/**/package.json');
-    expect(mockGlob.sync).toHaveBeenCalledWith('/custom/root/node_modules/@patternfly/react-icons/dist/dynamic/*/**/package.json');
+    expect(mockTinyglobby.globSync).toHaveBeenCalledWith('/custom/root/node_modules/@patternfly/react-core/dist/dynamic/*/**/package.json', {
+      absolute: true,
+    });
+    expect(mockTinyglobby.globSync).toHaveBeenCalledWith('/custom/root/node_modules/@patternfly/react-icons/dist/dynamic/*/**/package.json', {
+      absolute: true,
+    });
   });
 
   it('should throw error when unable to extract module name', () => {
@@ -189,7 +193,7 @@ describe('generatePFSharedAssetsList', () => {
     mockFs.readFileSync.mockReturnValue(JSON.stringify(mockPackageJson));
 
     // Mock invalid package.json path that can't be parsed - split() will return empty array
-    mockGlob.sync
+    mockTinyglobby.globSync
       .mockReturnValueOnce(['/package.json']) // Path without node_modules
       .mockReturnValueOnce([]);
 
@@ -208,7 +212,7 @@ describe('generatePFSharedAssetsList', () => {
       },
     };
     mockFs.readFileSync.mockReturnValue(JSON.stringify(mockPackageJson));
-    mockGlob.sync.mockReturnValue(['/test/node_modules/@patternfly/react-core/dist/dynamic/Button/package.json']);
+    mockTinyglobby.globSync.mockReturnValue(['/test/node_modules/@patternfly/react-core/dist/dynamic/Button/package.json']);
 
     // Act - Execute the function under test
     const result = generatePFSharedAssetsList('/test');

@@ -1,4 +1,4 @@
-import * as glob from 'glob';
+import { globSync } from 'tinyglobby';
 const defaultRoot = process.cwd();
 
 const PROPS_MATCH = /Props$/g;
@@ -25,7 +25,7 @@ function findIconInRoots(roots: string[], icon: string) {
 
   const location = roots
     .map((root) => {
-      return glob.sync(`${root}/node_modules/@patternfly/react-icons/dist/esm/**/${iconMapper[icon] || nameSpecifier}.js`);
+      return globSync(`${root}/node_modules/@patternfly/react-icons/dist/esm/**/${iconMapper[icon] || nameSpecifier}.js`, { absolute: true });
     })
     .flat()?.[0];
   if (!location) {
@@ -45,14 +45,14 @@ function findPfRoots(roots: string[], importName: string) {
   const importTemplate = `@patternfly/react-core/dist/esm/**/${importName}.js`;
   let componentSource: string | undefined = roots
     .map((root) => {
-      return glob.sync(`${root}/node_modules/${importTemplate}`);
+      return globSync(`${root}/node_modules/${importTemplate}`, { absolute: true });
     })
     .flat()?.[0];
 
   if (!componentSource && importName.match(PROPS_MATCH)) {
     componentSource = roots
       .map((root) => {
-        return glob.sync(`${root}/node_modules/${importTemplate.replace(/\.js$/, '').replace(PROPS_MATCH, '')}.js`);
+        return globSync(`${root}/node_modules/${importTemplate.replace(/\.js$/, '').replace(PROPS_MATCH, '')}.js`, { absolute: true });
       })
       .flat()?.[0];
   }
@@ -60,7 +60,7 @@ function findPfRoots(roots: string[], importName: string) {
   if (!componentSource && importName.match(VARIANT_MATCH)) {
     componentSource = roots
       .map((root) => {
-        return glob.sync(`${root}/node_modules/${importTemplate.replace(/\.js$/, '').replace(VARIANT_MATCH, '')}.js`);
+        return globSync(`${root}/node_modules/${importTemplate.replace(/\.js$/, '').replace(VARIANT_MATCH, '')}.js`, { absolute: true });
       })
       .flat()?.[0];
   }
@@ -68,7 +68,7 @@ function findPfRoots(roots: string[], importName: string) {
   if (!componentSource && importName.match(POSITION_MATCH)) {
     componentSource = roots
       .map((root) => {
-        return glob.sync(`${root}/node_modules/${importTemplate.replace(/\.js$/, '').replace(POSITION_MATCH, '')}.js`);
+        return globSync(`${root}/node_modules/${importTemplate.replace(/\.js$/, '').replace(POSITION_MATCH, '')}.js`, { absolute: true });
       })
       .flat()?.[0];
   }
@@ -104,7 +104,7 @@ function populateCoreCache(roots: string[], moduleOverrides: { [importName: stri
   if (Object.values(COMPONENTS_CACHE).length === 0) {
     Object.entries({ ...MISMATCHED_CORE_MODULES, ...moduleOverrides }).forEach(([importName, pathPartial]) => {
       const expectedPath = `@patternfly/react-core/dist/dynamic/${pathPartial}`;
-      const exists = roots.map((root) => glob.sync(`${root}/node_modules/${expectedPath}`.replace(/\/\//, '/'))).flat().length > 0;
+      const exists = roots.map((root) => globSync(`${root}/node_modules/${expectedPath}`.replace(/\/\//, '/'), { absolute: true })).flat().length > 0;
       if (!exists) {
         throw new Error(
           `No module found at ${expectedPath} while trying to resolve module overrides! Please verify that ${pathPartial} matches the desired ${importName} component source file path.`,
