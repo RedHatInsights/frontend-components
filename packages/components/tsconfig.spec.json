@@ -3,7 +3,7 @@
   "compilerOptions": {
     "outDir": "../../dist/out-tsc",
     "module": "commonjs",
-    "types": ["jest", "node", "@types/testing-library__jest-dom"],
+    "types": ["jest", "node"],
     "paths": {
       "@redhat-cloud-services/frontend-components-translations": ["packages/translations/src/index.js"],
       "@redhat-cloud-services/frontend-components-translations/*": ["packages/translations/src/*"],
@@ -14,9 +14,7 @@
   "include": [
     "jest.config.ts",
     "src/**/*.test.ts",
-    "src/**/*.test.tsx",
     "src/**/*.spec.ts",
-    "src/**/*.spec.tsx",
     "src/**/*.d.ts"
   ]
 }

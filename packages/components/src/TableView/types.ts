@@ -124,7 +124,14 @@ export type FilterConfig =
       type: 'select';
       id: string;
       label: string;
-      /** When true, renders a single-select dropdown instead of a checkbox multi-select */
+      /**
+       * When true, renders a single-select dropdown instead of a checkbox multi-select.
+       *
+       * Value semantics:
+       * - Selected: a single option ID string (e.g. `"human"`).
+       * - Cleared: the key is removed from FilterState (undefined).
+       * - Legacy (singleSelect omitted/false): emits `string[]` via checkbox multi-select.
+       */
       singleSelect?: boolean;
       placeholder?: string;
       options: Array<{ id: string; label: string }>;

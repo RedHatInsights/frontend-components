@@ -2,15 +2,15 @@
  * TableViewSingleSelectFilter Component
  *
  * A single-select (non-checkbox) dropdown filter for use inside DataViewFilters.
- * Follows the same pattern as DataViewCheckboxFilter but renders without checkboxes
- * and manages a single string value instead of an array.
+ * Uses PatternFly Select for native keyboard handling (Tab/Escape close the popup).
+ * Internal adapter — not exported from the package; use `singleSelect: true` on
+ * a `select` FilterConfig to opt in.
  */
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Badge } from '@patternfly/react-core/dist/dynamic/components/Badge';
-import { Menu, MenuContent, MenuItem, MenuList } from '@patternfly/react-core/dist/dynamic/components/Menu';
 import { MenuToggle } from '@patternfly/react-core/dist/dynamic/components/MenuToggle';
-import { Popper } from '@patternfly/react-core/dist/dynamic/helpers/Popper/Popper';
+import { Select, SelectList, SelectOption } from '@patternfly/react-core/dist/dynamic/components/Select';
 import { ToolbarFilter } from '@patternfly/react-core/dist/dynamic/components/Toolbar';
 import { FilterIcon } from '@patternfly/react-icons/dist/dynamic/icons/filter-icon';
 
@@ -37,7 +37,13 @@ export interface TableViewSingleSelectFilterProps {
   showToolbarItem?: boolean;
   /** Change handler injected by DataViewFilters */
   onChange?: (event: React.MouseEvent<Element, MouseEvent> | undefined, value: string | undefined) => void;
-  /** Current selected value injected by DataViewFilters */
+  /**
+   * Current selected value injected by DataViewFilters.
+   *
+   * When selected: a single option ID string.
+   * When cleared: the key is absent from FilterState (undefined here).
+   * Legacy `select` without `singleSelect` still emits `string[]`.
+   */
   value?: string;
 }
 
@@ -59,57 +65,23 @@ export const TableViewSingleSelectFilter = ({
   value,
 }: TableViewSingleSelectFilterProps) => {
   const [isOpen, setIsOpen] = useState(false);
-  const toggleRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
 
-  const normalizedOptions = useMemo(
-    () => options.map((option) => (typeof option === 'string' ? { label: option, value: option } : option)),
-    [options],
+  const normalizedOptions = options.map((option) =>
+    typeof option === 'string' ? { label: option, value: option } : option,
   );
 
-  const handleToggleClick = (event: React.MouseEvent<Element, MouseEvent>) => {
-    event.stopPropagation();
-    setTimeout(() => {
-      const firstElement = menuRef.current?.querySelector('li > button:not(:disabled)') as HTMLElement | null;
-      firstElement?.focus();
-    }, 0);
-    setIsOpen((prev) => !prev);
-  };
-
-  const handleSelect = (event: React.MouseEvent<Element, MouseEvent> | undefined, itemId: string | number | undefined) => {
+  const handleSelect = (
+    _event: React.MouseEvent<Element, MouseEvent> | undefined,
+    itemId: string | number | undefined,
+  ) => {
     const selectedValue = String(itemId);
     if (selectedValue === value) {
       // Clicking the same item clears the selection
       onChange?.(undefined, undefined);
     } else {
-      onChange?.(event, selectedValue);
+      onChange?.(_event, selectedValue);
     }
     setIsOpen(false);
-    toggleRef.current?.focus();
-  };
-
-  const handleClickOutside = (event: MouseEvent) =>
-    isOpen &&
-    menuRef.current &&
-    toggleRef.current &&
-    !menuRef.current.contains(event.target as Node) &&
-    !toggleRef.current.contains(event.target as Node) &&
-    setIsOpen(false);
-
-  useEffect(() => {
-    window.addEventListener('click', handleClickOutside);
-    return () => {
-      window.removeEventListener('click', handleClickOutside);
-    };
-  }, [isOpen]);
-
-  const handleKeyDown = (event: React.KeyboardEvent) => {
-    if (isOpen && event.key === 'Escape') {
-      event.stopPropagation();
-      setIsOpen(false);
-      toggleRef.current?.focus();
-    }
   };
 
   const selectedOption = normalizedOptions.find((opt) => opt.value === value);
@@ -123,53 +95,45 @@ export const TableViewSingleSelectFilter = ({
       categoryName={title}
       showToolbarItem={showToolbarItem}
     >
-      <div ref={containerRef} onKeyDown={handleKeyDown}>
-        <Popper
-          trigger={
-            <MenuToggle
-              ouiaId={`${ouiaId}-toggle`}
-              ref={toggleRef}
-              onClick={handleToggleClick}
-              isExpanded={isOpen}
-              aria-haspopup="listbox"
-              icon={showIcon ? <FilterIcon /> : undefined}
-              badge={
-                value && selectedOption ? (
-                  <Badge data-ouia-component-id={`${ouiaId}-badge`} isRead>
-                    {selectedOption.label}
-                  </Badge>
-                ) : undefined
-              }
-              style={{ width: '200px' }}
+      <Select
+        ouiaId={`${ouiaId}-menu`}
+        isOpen={isOpen}
+        onOpenChange={(open) => setIsOpen(open)}
+        onSelect={handleSelect}
+        selected={value}
+        toggle={(toggleRef) => (
+          <MenuToggle
+            ouiaId={`${ouiaId}-toggle`}
+            ref={toggleRef}
+            onClick={() => setIsOpen((prev) => !prev)}
+            isExpanded={isOpen}
+            icon={showIcon ? <FilterIcon /> : undefined}
+            badge={
+              value && selectedOption ? (
+                <Badge data-ouia-component-id={`${ouiaId}-badge`} isRead>
+                  {selectedOption.label}
+                </Badge>
+              ) : undefined
+            }
+            style={{ width: '200px' }}
+          >
+            {placeholder ?? title}
+          </MenuToggle>
+        )}
+      >
+        <SelectList aria-label={`${title ?? filterId} filter options`}>
+          {normalizedOptions.map((option) => (
+            <SelectOption
+              data-ouia-component-id={`${ouiaId}-filter-item-${option.value}`}
+              key={option.value}
+              value={option.value}
+              isSelected={option.value === value}
             >
-              {placeholder ?? title}
-            </MenuToggle>
-          }
-          triggerRef={toggleRef}
-          popper={
-            <Menu ref={menuRef} ouiaId={`${ouiaId}-menu`} onSelect={handleSelect} selected={value} role="listbox">
-              <MenuContent>
-                <MenuList aria-label={`${title ?? filterId} filter options`}>
-                  {normalizedOptions.map((option) => (
-                    <MenuItem
-                      data-ouia-component-id={`${ouiaId}-filter-item-${option.value}`}
-                      key={option.value}
-                      itemId={option.value}
-                      isSelected={option.value === value}
-                    >
-                      {option.label}
-                    </MenuItem>
-                  ))}
-                </MenuList>
-              </MenuContent>
-            </Menu>
-          }
-          popperRef={menuRef}
-          appendTo={containerRef.current || undefined}
-          aria-label={`${title ?? filterId} filter`}
-          isVisible={isOpen}
-        />
-      </div>
+              {option.label}
+            </SelectOption>
+          ))}
+        </SelectList>
+      </Select>
     </ToolbarFilter>
   );
 };
