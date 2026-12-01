@@ -1143,6 +1143,12 @@ Use \`filterConfig\` to define filters (decoupled from columns):
       { value: 'system', label: 'System' },
       { value: 'custom', label: 'Custom' },
     ]},
+    // Single-select: one option ID when selected, key removed when cleared.
+    // Legacy select (singleSelect omitted) emits string[] via checkboxes.
+    { id: 'access', label: 'Access', type: 'select', singleSelect: true, options: [
+      { id: 'platform', label: 'Platform default' },
+      { id: 'admin', label: 'Admin default' },
+    ]},
   ]}
 />
 \`\`\`
@@ -1196,7 +1202,7 @@ Override default empty states with custom components:
 
 ## Related Stories
 - **Sorting**: SortingInteraction
-- **Filtering**: TextFilteringWithClear, MultipleFiltersWithChips
+- **Filtering**: TextFilteringWithClear, MultipleFiltersWithChips, SingleSelectFilter
 - **Selection**: SelectionWithBulkDelete
 - **Expansion**: CompoundExpansion, ConditionalExpansion
 - **Empty States**: CustomEmptyStateNoData, CustomEmptyStateNoResults
@@ -2748,6 +2754,291 @@ Accepted values mirror PatternFly's \`Th\` \`modifier\` prop:
       // so its (equally long) header keeps the default single-line behavior.
       expect(defaultHeader).toBeTruthy();
       expect(defaultHeader!.classList.contains('pf-m-wrap')).toBe(false);
+    });
+  },
+};
+
+// =============================================================================
+// SINGLE-SELECT FILTER STORIES
+// =============================================================================
+
+/**
+ * Filter config mixing text, legacy checkbox (array), and single-select (string).
+ */
+const mixedFilterConfig: FilterConfig[] = [
+  { type: 'text', id: 'name', label: 'Name', placeholder: 'Filter by name...' },
+  {
+    type: 'select',
+    id: 'type',
+    label: 'Type',
+    options: [
+      { id: 'custom', label: 'Custom' },
+      { id: 'system', label: 'System' },
+    ],
+  },
+  {
+    type: 'select',
+    id: 'access',
+    label: 'Access',
+    singleSelect: true,
+    options: [
+      { id: 'platform', label: 'Platform default' },
+      { id: 'admin', label: 'Admin default' },
+    ],
+  },
+];
+
+/** Spy for the mixed-filter table so play functions can assert API params. */
+const mixedFilterApiSpy = fn();
+
+/**
+ * A self-contained table with text + checkbox + single-select filters.
+ * Used by the SingleSelectFilter stories to verify interaction and value semantics.
+ */
+const MixedFilterTable = () => {
+  const [data, setData] = useState<MockRole[] | undefined>(undefined);
+  const [totalCount, setTotalCount] = useState(0);
+
+  const handleStaleData = useCallback(async (apiParams: ApiParams) => {
+    setData(undefined);
+    try {
+      const json = await simulateApi(allMockRoles, apiParams, {});
+      mixedFilterApiSpy({
+        nameFilter: typeof apiParams.filters.name === 'string' ? apiParams.filters.name : '',
+        typeFilter: apiParams.filters.type,
+        accessFilter: apiParams.filters.access,
+      });
+      setData(json.data);
+      setTotalCount(json.meta.count);
+    } catch {
+      setData([]);
+      setTotalCount(0);
+    }
+  }, []);
+
+  const tableState = useTableState<typeof columns, MockRole, SortableColumnId, never>({
+    columns,
+    sortableColumns,
+    initialSort: { column: 'name', direction: 'asc' },
+    initialPerPage: 10,
+    getRowId: (role) => role.uuid,
+    onStaleData: handleStaleData,
+  });
+
+  return (
+    <TableView
+      columns={columns}
+      columnConfig={columnConfigWithoutExpansion}
+      sortableColumns={sortableColumns}
+      data={data}
+      totalCount={totalCount}
+      getRowId={(role) => role.uuid}
+      cellRenderers={cellRenderers}
+      filterConfig={mixedFilterConfig}
+      ariaLabel="Mixed filter table"
+      ouiaId="mixed-filter-table"
+      {...tableState}
+    />
+  );
+};
+
+/**
+ * Single-select filter integrated with text and checkbox filters.
+ *
+ * Uses `singleSelect: true` on a `select` FilterConfig.
+ * The single-select dropdown uses PatternFly `Select`, so the popup
+ * closes automatically when keyboard focus leaves (Tab) or the user
+ * presses Escape. Value semantics: one option ID when selected, the
+ * key is removed from FilterState when cleared, and legacy checkboxes
+ * still emit `string[]`.
+ *
+ * ### Opting in
+ *
+ * ```tsx
+ * const filterConfig: FilterConfig[] = [
+ *   {
+ *     type: 'select',
+ *     id: 'access',
+ *     label: 'Access',
+ *     singleSelect: true,
+ *     options: [
+ *       { id: 'platform', label: 'Platform default' },
+ *       { id: 'admin', label: 'Admin default' },
+ *     ],
+ *   },
+ * ];
+ * ```
+ */
+export const SingleSelectFilter: StoryObj<typeof MixedFilterTable> = {
+  render: () => <MixedFilterTable />,
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() => {
+      expect(canvas.queryByText('Administrator 1')).toBeInTheDocument();
+    });
+
+    await step('Select a single-select option and verify chip', async () => {
+      mixedFilterApiSpy.mockClear();
+
+      // Switch to the Access filter via the filter-type dropdown
+      const filterContainer = queryByOuiaId(canvasElement, 'DataViewFilters');
+      expect(filterContainer).toBeTruthy();
+      const filterCanvas = within(filterContainer as HTMLElement);
+
+      // The first MenuToggle shows the current filter type (initially "Name")
+      const filterTypeButtons = filterCanvas.getAllByRole('button');
+      const filterDropdownButton = filterTypeButtons.find((btn) => btn.textContent?.includes('Name'));
+      expect(filterDropdownButton).toBeTruthy();
+      await userEvent.click(filterDropdownButton!);
+
+      // Select "Access" from the filter type dropdown
+      const accessOption = await within(document.body).findByRole('menuitem', { name: /Access/i });
+      await userEvent.click(accessOption);
+
+      // The single-select toggle should now be visible
+      const accessToggle = queryByOuiaId(canvasElement, 'TableViewSingleSelectFilter-toggle');
+      expect(accessToggle).toBeTruthy();
+      await userEvent.click(accessToggle!);
+
+      // Select "Platform default"
+      const platformOption = await within(document.body).findByText('Platform default');
+      await userEvent.click(platformOption);
+
+      // Verify the API received a single string, not an array
+      await waitFor(() => {
+        const { calls } = mixedFilterApiSpy.mock;
+        expect(calls.length).toBeGreaterThan(0);
+        const lastCall = calls[calls.length - 1][0];
+        expect(lastCall.accessFilter).toBe('platform');
+      });
+    });
+
+    await step('Escape from a focused option leaves the value unchanged', async () => {
+      // Re-open the single-select dropdown
+      const accessToggle = queryByOuiaId(canvasElement, 'TableViewSingleSelectFilter-toggle');
+      expect(accessToggle).toBeTruthy();
+      await userEvent.click(accessToggle!);
+
+      // Wait for the dropdown menu to appear
+      await waitFor(() => {
+        expect(within(document.body).queryByText('Admin default')).toBeInTheDocument();
+      });
+
+      // Press Escape — popup should close, selection should remain "platform"
+      await userEvent.keyboard('{Escape}');
+
+      await waitFor(() => {
+        // The popup should be gone (no Admin default visible)
+        expect(within(document.body).queryByText('Admin default')).not.toBeInTheDocument();
+      });
+
+      // Value was NOT cleared — the badge still shows "Platform default"
+      const badge = queryByOuiaId(canvasElement, 'TableViewSingleSelectFilter-badge');
+      expect(badge).toBeTruthy();
+      expect(badge).toHaveTextContent('Platform default');
+    });
+
+    await step('Tabbing away closes the popup', async () => {
+      // Re-open the single-select dropdown
+      const accessToggle = queryByOuiaId(canvasElement, 'TableViewSingleSelectFilter-toggle');
+      expect(accessToggle).toBeTruthy();
+      await userEvent.click(accessToggle!);
+
+      // Wait for the dropdown to appear
+      await waitFor(() => {
+        expect(within(document.body).queryByText('Admin default')).toBeInTheDocument();
+      });
+
+      // Tab away — PF Select's onOpenChange closes the popup on focus-leave
+      await userEvent.tab();
+
+      await waitFor(() => {
+        // The popup should be gone
+        expect(within(document.body).queryByText('Admin default')).not.toBeInTheDocument();
+      });
+
+      // Value was NOT cleared — the badge still shows "Platform default"
+      const badge = queryByOuiaId(canvasElement, 'TableViewSingleSelectFilter-badge');
+      expect(badge).toBeTruthy();
+      expect(badge).toHaveTextContent('Platform default');
+    });
+
+    await step('Clearing single-select chip preserves another filter', async () => {
+      mixedFilterApiSpy.mockClear();
+
+      // First, switch to Name filter and type something
+      const filterContainer = queryByOuiaId(canvasElement, 'DataViewFilters');
+      const filterCanvas = within(filterContainer as HTMLElement);
+      const filterTypeButtons = filterCanvas.getAllByRole('button');
+      const currentFilterBtn = filterTypeButtons.find((btn) => btn.textContent?.includes('Access'));
+      expect(currentFilterBtn).toBeTruthy();
+      await userEvent.click(currentFilterBtn!);
+      const nameOption = await within(document.body).findByRole('menuitem', { name: /Name/i });
+      await userEvent.click(nameOption);
+
+      const nameInput = canvas.getByPlaceholderText(/filter by name/i);
+      await userEvent.clear(nameInput);
+      await userEvent.type(nameInput, 'Admin');
+
+      // Wait for both filters to be active
+      await waitFor(() => {
+        const { calls } = mixedFilterApiSpy.mock;
+        const lastCall = calls.length > 0 ? calls[calls.length - 1][0] : null;
+        expect(lastCall?.nameFilter).toContain('Admin');
+        expect(lastCall?.accessFilter).toBe('platform');
+      });
+
+      // Now clear the Access chip via its close button
+      // The chip group for "Access" contains a "Platform default" label chip
+      const chipCloseButtons = canvasElement.querySelectorAll('.pf-v6-c-label__actions button');
+      // Find the close button next to the "Platform default" chip
+      const platformChipClose = Array.from(chipCloseButtons).find((btn) => {
+        const label = btn.closest('.pf-v6-c-label');
+        return label?.textContent?.includes('Platform default');
+      });
+      expect(platformChipClose).toBeTruthy();
+      await userEvent.click(platformChipClose as HTMLElement);
+
+      // Verify name filter is still active but access filter is cleared
+      await waitFor(() => {
+        const { calls } = mixedFilterApiSpy.mock;
+        const lastCall = calls[calls.length - 1][0];
+        expect(lastCall.nameFilter).toContain('Admin');
+        expect(lastCall.accessFilter).toBeUndefined();
+      });
+    });
+
+    await step('Legacy checkbox filter still emits an array', async () => {
+      mixedFilterApiSpy.mockClear();
+
+      // Switch to the Type (checkbox) filter
+      const filterContainer = queryByOuiaId(canvasElement, 'DataViewFilters');
+      const filterCanvas = within(filterContainer as HTMLElement);
+      const filterTypeButtons = filterCanvas.getAllByRole('button');
+      const currentFilterBtn = filterTypeButtons.find((btn) => btn.textContent?.includes('Name'));
+      expect(currentFilterBtn).toBeTruthy();
+      await userEvent.click(currentFilterBtn!);
+      const typeOption = await within(document.body).findByRole('menuitem', { name: /Type/i });
+      await userEvent.click(typeOption);
+
+      // Open the checkbox dropdown
+      const typeFilterToggle = queryByOuiaId(canvasElement, 'DataViewCheckboxFilter-toggle');
+      expect(typeFilterToggle).toBeTruthy();
+      await userEvent.click(typeFilterToggle!);
+
+      // Select "Custom" checkbox
+      const customMenuItem = await within(document.body).findByRole('menuitem', { name: /Custom/i });
+      const customCheckbox = within(customMenuItem).getByRole('checkbox');
+      await userEvent.click(customCheckbox);
+
+      // Verify the type filter value is an array
+      await waitFor(() => {
+        const { calls } = mixedFilterApiSpy.mock;
+        expect(calls.length).toBeGreaterThan(0);
+        const lastCall = calls[calls.length - 1][0];
+        expect(Array.isArray(lastCall.typeFilter)).toBe(true);
+        expect(lastCall.typeFilter).toContain('custom');
+      });
     });
   },
 };
