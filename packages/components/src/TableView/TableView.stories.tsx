@@ -2938,6 +2938,31 @@ export const SingleSelectFilter: StoryObj<typeof MixedFilterTable> = {
       expect(badge).toHaveTextContent('Platform default');
     });
 
+    await step('Tabbing away closes the popup', async () => {
+      // Re-open the single-select dropdown
+      const accessToggle = queryByOuiaId(canvasElement, 'TableViewSingleSelectFilter-toggle');
+      expect(accessToggle).toBeTruthy();
+      await userEvent.click(accessToggle!);
+
+      // Wait for the dropdown to appear
+      await waitFor(() => {
+        expect(within(document.body).queryByText('Admin default')).toBeInTheDocument();
+      });
+
+      // Tab away — PF Select's onOpenChange closes the popup on focus-leave
+      await userEvent.tab();
+
+      await waitFor(() => {
+        // The popup should be gone
+        expect(within(document.body).queryByText('Admin default')).not.toBeInTheDocument();
+      });
+
+      // Value was NOT cleared — the badge still shows "Platform default"
+      const badge = queryByOuiaId(canvasElement, 'TableViewSingleSelectFilter-badge');
+      expect(badge).toBeTruthy();
+      expect(badge).toHaveTextContent('Platform default');
+    });
+
     await step('Clearing single-select chip preserves another filter', async () => {
       mixedFilterApiSpy.mockClear();
 
