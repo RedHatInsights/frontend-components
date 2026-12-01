@@ -19,7 +19,7 @@ permissions: {}
 
 jobs:
   validate:
-    uses: RedHatInsights/i18n-tooling/.github/workflows/i18n-validate.yml@7228d32f08872f97c8de8d255b5690e77f484f1f
+    uses: RedHatInsights/i18n-tooling/.github/workflows/i18n-validate.yml@c2e7bbe8edf100ee819dca04a923ad263ba19df9
     with:
       package-manager: npm
       validation-config: i18n/catalog-validation.json
