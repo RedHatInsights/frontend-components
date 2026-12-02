@@ -15,6 +15,16 @@ const ICONS_CACHE: { [iconName: string]: string } = {};
 
 const COMPONENTS_CACHE: { [importName: string]: string } = {};
 
+function firstMatchInRoots(roots: string[], pattern: string): string | undefined {
+  for (const root of roots) {
+    const matches = globSync(`${root}/node_modules/${pattern}`, { absolute: true });
+    if (matches.length > 0) {
+      // Root priority comes first; only sort competing matches within that root.
+      return matches.sort((a, b) => a.localeCompare(b, 'en'))[0];
+    }
+  }
+}
+
 function findIconInRoots(roots: string[], icon: string) {
   const result = ICONS_CACHE[icon];
   if (result) {
@@ -23,11 +33,7 @@ function findIconInRoots(roots: string[], icon: string) {
 
   const nameSpecifier = icon.replace(/([A-Z])/g, (g) => `-${g[0].toLowerCase()}`).replace(/^-/, '');
 
-  const location = roots
-    .map((root) => {
-      return globSync(`${root}/node_modules/@patternfly/react-icons/dist/esm/**/${iconMapper[icon] || nameSpecifier}.js`, { absolute: true });
-    })
-    .flat()?.[0];
+  const location = firstMatchInRoots(roots, `@patternfly/react-icons/dist/esm/**/${iconMapper[icon] || nameSpecifier}.js`);
   if (!location) {
     throw new Error(
       `Cannot find source files for the ${icon} icon. Expected filename ${nameSpecifier}. It is possible the icon name does not match the filename pattern. You can look for the source file and add a new entry to the "iconMapper" object in your babel.config.js.`,
@@ -43,34 +49,18 @@ function findPfRoots(roots: string[], importName: string) {
   }
 
   const importTemplate = `@patternfly/react-core/dist/esm/**/${importName}.js`;
-  let componentSource: string | undefined = roots
-    .map((root) => {
-      return globSync(`${root}/node_modules/${importTemplate}`, { absolute: true });
-    })
-    .flat()?.[0];
+  let componentSource = firstMatchInRoots(roots, importTemplate);
 
   if (!componentSource && importName.match(PROPS_MATCH)) {
-    componentSource = roots
-      .map((root) => {
-        return globSync(`${root}/node_modules/${importTemplate.replace(/\.js$/, '').replace(PROPS_MATCH, '')}.js`, { absolute: true });
-      })
-      .flat()?.[0];
+    componentSource = firstMatchInRoots(roots, `${importTemplate.replace(/\.js$/, '').replace(PROPS_MATCH, '')}.js`);
   }
 
   if (!componentSource && importName.match(VARIANT_MATCH)) {
-    componentSource = roots
-      .map((root) => {
-        return globSync(`${root}/node_modules/${importTemplate.replace(/\.js$/, '').replace(VARIANT_MATCH, '')}.js`, { absolute: true });
-      })
-      .flat()?.[0];
+    componentSource = firstMatchInRoots(roots, `${importTemplate.replace(/\.js$/, '').replace(VARIANT_MATCH, '')}.js`);
   }
 
   if (!componentSource && importName.match(POSITION_MATCH)) {
-    componentSource = roots
-      .map((root) => {
-        return globSync(`${root}/node_modules/${importTemplate.replace(/\.js$/, '').replace(POSITION_MATCH, '')}.js`, { absolute: true });
-      })
-      .flat()?.[0];
+    componentSource = firstMatchInRoots(roots, `${importTemplate.replace(/\.js$/, '').replace(POSITION_MATCH, '')}.js`);
   }
 
   if (!componentSource) {
