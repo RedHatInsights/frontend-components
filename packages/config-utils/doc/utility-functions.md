@@ -81,6 +81,8 @@ The function searches for CSS files using the pattern:
 - `{root}/node_modules/@patternfly/react-styles/**/*.css`
 - `{additionalPath}/@patternfly/react-styles/**/*.css`
 
+Roots and additional paths are used as literal glob working directories, so glob special characters (e.g. parentheses) in those paths are safe.
+
 *Search patterns verified in: `src/search-ignored-styles.test.ts:91-100`*
 
 ## generatePFSharedAssetsList

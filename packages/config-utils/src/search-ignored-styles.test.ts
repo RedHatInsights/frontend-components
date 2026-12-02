@@ -1,6 +1,8 @@
 import searchIgnoredStyles from './search-ignored-styles';
 import * as tinyglobby from 'tinyglobby';
-import path from 'path';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
+import path, { join } from 'path';
 
 // Mock file discovery to control the inputs
 jest.mock('tinyglobby');
@@ -49,9 +51,9 @@ describe('searchIgnoredStyles', () => {
     // Assert - Verify behavior
     // Verify globSync was called for default and additional paths
     expect(mockTinyglobby.globSync).toHaveBeenCalledTimes(3);
-    expect(mockTinyglobby.globSync).toHaveBeenCalledWith('/test/node_modules/@patternfly/react-styles/**/*.css', { absolute: true });
-    expect(mockTinyglobby.globSync).toHaveBeenCalledWith('/additional/path1/@patternfly/react-styles/**/*.css', { absolute: true });
-    expect(mockTinyglobby.globSync).toHaveBeenCalledWith('/additional/path2/@patternfly/react-styles/**/*.css', { absolute: true });
+    expect(mockTinyglobby.globSync).toHaveBeenCalledWith('**/*.css', { cwd: '/test/node_modules/@patternfly/react-styles', absolute: true });
+    expect(mockTinyglobby.globSync).toHaveBeenCalledWith('**/*.css', { cwd: '/additional/path1/@patternfly/react-styles', absolute: true });
+    expect(mockTinyglobby.globSync).toHaveBeenCalledWith('**/*.css', { cwd: '/additional/path2/@patternfly/react-styles', absolute: true });
   });
 
   it('should return empty object when no CSS files found', () => {
@@ -115,9 +117,9 @@ describe('searchIgnoredStyles', () => {
 
     // Assert - Verify behavior
     // Verify the exact glob patterns generated
-    expect(mockTinyglobby.globSync).toHaveBeenCalledWith('/root/node_modules/@patternfly/react-styles/**/*.css', { absolute: true });
-    expect(mockTinyglobby.globSync).toHaveBeenCalledWith('/custom/modules/@patternfly/react-styles/**/*.css', { absolute: true });
-    expect(mockTinyglobby.globSync).toHaveBeenCalledWith('/another/modules/@patternfly/react-styles/**/*.css', { absolute: true });
+    expect(mockTinyglobby.globSync).toHaveBeenCalledWith('**/*.css', { cwd: '/root/node_modules/@patternfly/react-styles', absolute: true });
+    expect(mockTinyglobby.globSync).toHaveBeenCalledWith('**/*.css', { cwd: '/custom/modules/@patternfly/react-styles', absolute: true });
+    expect(mockTinyglobby.globSync).toHaveBeenCalledWith('**/*.css', { cwd: '/another/modules/@patternfly/react-styles', absolute: true });
   });
 
   // Test documented functionality from our documentation
@@ -144,5 +146,22 @@ describe('searchIgnoredStyles', () => {
       expect(key).toContain('@patternfly/react-styles');
       expect(key).toContain('.css');
     });
+  });
+
+  it('should find CSS files under a root containing parentheses', () => {
+    const sandbox = mkdtempSync(join(tmpdir(), 'fec-pf-css-'));
+    try {
+      const app = join(sandbox, 'app(1)');
+      const buttonCss = join(app, 'node_modules/@patternfly/react-styles/css/components/Button/button.css');
+      mkdirSync(join(app, 'node_modules/@patternfly/react-styles/css/components/Button'), { recursive: true });
+      writeFileSync(buttonCss, '');
+
+      mockTinyglobby.globSync.mockImplementation(jest.requireActual('tinyglobby').globSync);
+      const result = searchIgnoredStyles(app);
+
+      expect(result).toEqual({ [buttonCss]: false });
+    } finally {
+      rmSync(sandbox, { recursive: true, force: true });
+    }
   });
 });
