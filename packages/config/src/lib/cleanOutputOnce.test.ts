@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
-import { join } from 'path';
+import { join, parse } from 'path';
 import { setImmediate } from 'timers';
 import webpack, { Compiler } from 'webpack';
 import { cleanOutputOnce } from './cleanOutputOnce';
@@ -65,5 +65,30 @@ it.each(['project', 'external', 'working directory'] as const)('cleans %s output
       process.chdir(cwd);
       rmSync(sandbox, { recursive: true, force: true });
     }
+  }
+});
+
+it.each([true, false])('skips enumeration and deletion for unsafe or missing output (exists: %s)', (exists) => {
+  const outputPath = parse(process.cwd()).root;
+  const realpathSync = jest.fn().mockReturnValue(outputPath);
+  const readdirSync = jest.fn().mockReturnValue(['sentinel']);
+  const rmSync = jest.fn();
+  const tap = jest.fn();
+
+  try {
+    jest.isolateModules(() => {
+      jest.doMock('fs', () => ({ existsSync: () => exists, realpathSync, readdirSync, rmSync }));
+      const { cleanOutputOnce }: typeof import('./cleanOutputOnce') = require('./cleanOutputOnce');
+      const compiler = { outputPath, hooks: { emit: { tap } } } as unknown as Compiler;
+      cleanOutputOnce.call(compiler, compiler);
+      const emit = tap.mock.calls[0][1];
+      emit({ getStats: () => ({ hasErrors: () => false }) });
+    });
+
+    expect(realpathSync).toHaveBeenCalledTimes(exists ? 1 : 0);
+    expect(readdirSync).not.toHaveBeenCalled();
+    expect(rmSync).not.toHaveBeenCalled();
+  } finally {
+    jest.dontMock('fs');
   }
 });
