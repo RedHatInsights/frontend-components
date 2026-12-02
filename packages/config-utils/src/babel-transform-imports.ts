@@ -1,4 +1,4 @@
-import * as glob from 'glob';
+import { globSync } from 'tinyglobby';
 const defaultRoot = process.cwd();
 
 const PROPS_MATCH = /Props$/g;
@@ -15,6 +15,16 @@ const ICONS_CACHE: { [iconName: string]: string } = {};
 
 const COMPONENTS_CACHE: { [importName: string]: string } = {};
 
+function firstMatchInRoots(roots: string[], pattern: string): string | undefined {
+  for (const root of roots) {
+    const matches = globSync(`node_modules/${pattern}`, { cwd: root, absolute: true });
+    if (matches.length > 0) {
+      // Root priority comes first; only sort competing matches within that root.
+      return matches.sort((a, b) => a.localeCompare(b, 'en'))[0];
+    }
+  }
+}
+
 function findIconInRoots(roots: string[], icon: string) {
   const result = ICONS_CACHE[icon];
   if (result) {
@@ -23,11 +33,7 @@ function findIconInRoots(roots: string[], icon: string) {
 
   const nameSpecifier = icon.replace(/([A-Z])/g, (g) => `-${g[0].toLowerCase()}`).replace(/^-/, '');
 
-  const location = roots
-    .map((root) => {
-      return glob.sync(`${root}/node_modules/@patternfly/react-icons/dist/esm/**/${iconMapper[icon] || nameSpecifier}.js`);
-    })
-    .flat()?.[0];
+  const location = firstMatchInRoots(roots, `@patternfly/react-icons/dist/esm/**/${iconMapper[icon] || nameSpecifier}.js`);
   if (!location) {
     throw new Error(
       `Cannot find source files for the ${icon} icon. Expected filename ${nameSpecifier}. It is possible the icon name does not match the filename pattern. You can look for the source file and add a new entry to the "iconMapper" object in your babel.config.js.`,
@@ -43,34 +49,18 @@ function findPfRoots(roots: string[], importName: string) {
   }
 
   const importTemplate = `@patternfly/react-core/dist/esm/**/${importName}.js`;
-  let componentSource: string | undefined = roots
-    .map((root) => {
-      return glob.sync(`${root}/node_modules/${importTemplate}`);
-    })
-    .flat()?.[0];
+  let componentSource = firstMatchInRoots(roots, importTemplate);
 
   if (!componentSource && importName.match(PROPS_MATCH)) {
-    componentSource = roots
-      .map((root) => {
-        return glob.sync(`${root}/node_modules/${importTemplate.replace(/\.js$/, '').replace(PROPS_MATCH, '')}.js`);
-      })
-      .flat()?.[0];
+    componentSource = firstMatchInRoots(roots, `${importTemplate.replace(/\.js$/, '').replace(PROPS_MATCH, '')}.js`);
   }
 
   if (!componentSource && importName.match(VARIANT_MATCH)) {
-    componentSource = roots
-      .map((root) => {
-        return glob.sync(`${root}/node_modules/${importTemplate.replace(/\.js$/, '').replace(VARIANT_MATCH, '')}.js`);
-      })
-      .flat()?.[0];
+    componentSource = firstMatchInRoots(roots, `${importTemplate.replace(/\.js$/, '').replace(VARIANT_MATCH, '')}.js`);
   }
 
   if (!componentSource && importName.match(POSITION_MATCH)) {
-    componentSource = roots
-      .map((root) => {
-        return glob.sync(`${root}/node_modules/${importTemplate.replace(/\.js$/, '').replace(POSITION_MATCH, '')}.js`);
-      })
-      .flat()?.[0];
+    componentSource = firstMatchInRoots(roots, `${importTemplate.replace(/\.js$/, '').replace(POSITION_MATCH, '')}.js`);
   }
 
   if (!componentSource) {
@@ -104,7 +94,7 @@ function populateCoreCache(roots: string[], moduleOverrides: { [importName: stri
   if (Object.values(COMPONENTS_CACHE).length === 0) {
     Object.entries({ ...MISMATCHED_CORE_MODULES, ...moduleOverrides }).forEach(([importName, pathPartial]) => {
       const expectedPath = `@patternfly/react-core/dist/dynamic/${pathPartial}`;
-      const exists = roots.map((root) => glob.sync(`${root}/node_modules/${expectedPath}`.replace(/\/\//, '/'))).flat().length > 0;
+      const exists = roots.some((root) => globSync(`node_modules/${expectedPath}`.replace(/\/\//, '/'), { cwd: root, absolute: true }).length > 0);
       if (!exists) {
         throw new Error(
           `No module found at ${expectedPath} while trying to resolve module overrides! Please verify that ${pathPartial} matches the desired ${importName} component source file path.`,

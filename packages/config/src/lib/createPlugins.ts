@@ -1,13 +1,12 @@
 import { LogType, fecLogger } from '@redhat-cloud-services/frontend-components-config-utilities';
+import { globSync } from 'tinyglobby';
 import webpack, { Compiler, DefinePlugin, ProvidePlugin, WebpackPluginInstance } from 'webpack';
+import { cleanOutputOnce } from './cleanOutputOnce';
 import { CommonConfigOptions } from './createConfig';
 
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
-const { CleanWebpackPlugin } = require('clean-webpack-plugin');
 const ForkTsCheckerWebpackPlugin = require('fork-ts-checker-webpack-plugin');
 const ReactRefreshWebpackPlugin = require('@pmmmwh/react-refresh-webpack-plugin');
-const { glob } = require('glob');
-const path = require('path');
 
 export type WebpackPluginDefinition = undefined | null | false | '' | 0 | ((this: Compiler, compiler: Compiler) => void) | WebpackPluginInstance;
 export interface CreatePluginsOptions extends CommonConfigOptions {
@@ -34,7 +33,7 @@ export const createPlugins = ({
     fecLogger(LogType.warn, `The _unstableHotReload option in shared webpack plugins config is deprecated. Use hotReload config instead.`);
   }
   const internalHotReload = !!(typeof hotReload !== 'undefined' ? hotReload : _unstableHotReload);
-  const hasTsConfig = glob.sync(path.resolve(rootFolder, './{tsconfig.json,!(node_modules)/**/tsconfig.json}')).length > 0;
+  const hasTsConfig = globSync('**/tsconfig.json', { cwd: rootFolder, ignore: ['node_modules/**'], followSymbolicLinks: false }).length > 0;
   const fileHash = !internalHotReload && useFileHash;
   return [
     ...(generateSourceMaps
@@ -51,10 +50,7 @@ export const createPlugins = ({
       filename: !fileHash ? 'css/[name].css' : 'css/[name].[contenthash].css',
       ignoreOrder: true,
     }),
-    new CleanWebpackPlugin({
-      cleanStaleWebpackAssets: false,
-      cleanOnceBeforeBuildPatterns: ['**/*', '!index.html'],
-    }),
+    cleanOutputOnce,
     new DefinePlugin({
       // we have to wrap the appName string in another string because of how define plugin explodes strings
       CRC_APP_NAME: JSON.stringify(appName),

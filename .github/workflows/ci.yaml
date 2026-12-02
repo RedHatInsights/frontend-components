@@ -45,6 +45,8 @@ jobs:
         run: npm run build
       - name: Test published translations package
         run: npx nx run @redhat-cloud-services/frontend-components-translations:test:package
+      - name: Test packed Webpack config and config utilities
+        run: node packages/config/test-package.cjs
   unit-test:
     runs-on: ubuntu-24.04
     needs: [install]

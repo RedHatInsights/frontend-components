@@ -1,5 +1,8 @@
 import createPlugins from './createPlugins';
-import path from 'path';
+import ForkTsCheckerWebpackPlugin from 'fork-ts-checker-webpack-plugin';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
 
 const DEFINE_PLUGIN = 2;
 
@@ -23,15 +26,23 @@ describe('plugins generations, no option', () => {
   });
 });
 
-describe('TS for plugins', () => {
-  const pluginsWithTs = createPlugins({
-    appName: 'foo',
-    generateSourceMaps: true,
-    rootFolder: path.resolve(__dirname, '../../../'),
-  });
-  it('should have TSForkPlugin and 6 plugins in todal', () => {
-    expect(pluginsWithTs).toHaveLength(6);
-  });
+it.each([
+  ['.', true],
+  ['app', true],
+  ['node_modules/example', false],
+])('checks whether tsconfig.json in %s enables TypeScript checking', (directory, expected) => {
+  const rootFolder = mkdtempSync(join(tmpdir(), 'fec-tsconfig-'));
+  try {
+    const folder = join(rootFolder, directory);
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(join(folder, 'tsconfig.json'), '{}');
+
+    const plugins = createPlugins({ appName: 'foo', rootFolder });
+
+    expect(plugins.some((plugin) => plugin instanceof ForkTsCheckerWebpackPlugin)).toBe(expected);
+  } finally {
+    rmSync(rootFolder, { recursive: true, force: true });
+  }
 });
 
 it('definePlugin should have default replace of CRC_APP_NAME', () => {

@@ -1,5 +1,5 @@
 import path from 'path';
-import * as glob from 'glob';
+import { globSync } from 'tinyglobby';
 import fs from 'fs';
 import chalk from 'chalk';
 
@@ -39,8 +39,8 @@ const getDynamicModules = (root: string) => {
   const iconsGlob = path.resolve(root, 'node_modules/@patternfly/react-icons/dist/dynamic/*/**/package.json');
 
   const files = [
-    { requiredVersion: coreVersion, files: glob.sync(componentsGlob) },
-    { requiredVersion: iconsVersion, files: glob.sync(iconsGlob) },
+    { requiredVersion: coreVersion, files: globSync(componentsGlob, { absolute: true }) },
+    { requiredVersion: iconsVersion, files: globSync(iconsGlob, { absolute: true }) },
   ];
   const modules: {
     [moduleName: string]: {

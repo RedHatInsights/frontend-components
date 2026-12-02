@@ -1,10 +1,10 @@
 import searchIgnoredStyles from './search-ignored-styles';
-import * as glob from 'glob';
+import * as tinyglobby from 'tinyglobby';
 import path from 'path';
 
-// Mock glob to control file system behavior
-jest.mock('glob');
-const mockGlob = glob as jest.Mocked<typeof glob>;
+// Mock file discovery to control the inputs
+jest.mock('tinyglobby');
+const mockTinyglobby = jest.mocked(tinyglobby);
 
 describe('searchIgnoredStyles', () => {
   // Declare mock variables outside beforeEach for shared access
@@ -24,7 +24,7 @@ describe('searchIgnoredStyles', () => {
 
   it('should return webpack alias object for found CSS files', () => {
     // Arrange - Setup test data (mocks already configured in beforeEach)
-    mockGlob.sync.mockReturnValue([
+    mockTinyglobby.globSync.mockReturnValue([
       '/test/node_modules/@patternfly/react-styles/css/components/Button/button.css',
       '/test/node_modules/@patternfly/react-styles/css/utilities/Spacing/spacing.css',
     ]);
@@ -41,22 +41,22 @@ describe('searchIgnoredStyles', () => {
 
   it('should search in default and additional paths', () => {
     // Arrange - Setup test data (mocks already configured in beforeEach)
-    mockGlob.sync.mockReturnValue([]);
+    mockTinyglobby.globSync.mockReturnValue([]);
 
     // Act - Execute the function under test
     searchIgnoredStyles('/test', '/additional/path1', '/additional/path2');
 
     // Assert - Verify behavior
-    // Verify glob.sync was called for default and additional paths
-    expect(mockGlob.sync).toHaveBeenCalledTimes(3);
-    expect(mockGlob.sync).toHaveBeenCalledWith('/test/node_modules/@patternfly/react-styles/**/*.css');
-    expect(mockGlob.sync).toHaveBeenCalledWith('/additional/path1/@patternfly/react-styles/**/*.css');
-    expect(mockGlob.sync).toHaveBeenCalledWith('/additional/path2/@patternfly/react-styles/**/*.css');
+    // Verify globSync was called for default and additional paths
+    expect(mockTinyglobby.globSync).toHaveBeenCalledTimes(3);
+    expect(mockTinyglobby.globSync).toHaveBeenCalledWith('/test/node_modules/@patternfly/react-styles/**/*.css', { absolute: true });
+    expect(mockTinyglobby.globSync).toHaveBeenCalledWith('/additional/path1/@patternfly/react-styles/**/*.css', { absolute: true });
+    expect(mockTinyglobby.globSync).toHaveBeenCalledWith('/additional/path2/@patternfly/react-styles/**/*.css', { absolute: true });
   });
 
   it('should return empty object when no CSS files found', () => {
     // Arrange - Setup test data (mocks already configured in beforeEach)
-    mockGlob.sync.mockReturnValue([]);
+    mockTinyglobby.globSync.mockReturnValue([]);
 
     // Act - Execute the function under test
     const result = searchIgnoredStyles('/test');
@@ -67,7 +67,7 @@ describe('searchIgnoredStyles', () => {
 
   it('should log warning when no CSS files found', () => {
     // Arrange - Setup test data (mocks already configured in beforeEach)
-    mockGlob.sync.mockReturnValue([]);
+    mockTinyglobby.globSync.mockReturnValue([]);
 
     // Act - Execute the function under test
     searchIgnoredStyles('/test');
@@ -78,7 +78,7 @@ describe('searchIgnoredStyles', () => {
 
   it('should handle multiple CSS files from different paths', () => {
     // Arrange - Setup test data (mocks already configured in beforeEach)
-    mockGlob.sync
+    mockTinyglobby.globSync
       .mockReturnValueOnce(['/test/node_modules/@patternfly/react-styles/css/button.css'])
       .mockReturnValueOnce(['/path1/@patternfly/react-styles/css/form.css'])
       .mockReturnValueOnce(['/path2/@patternfly/react-styles/css/table.css']);
@@ -96,35 +96,35 @@ describe('searchIgnoredStyles', () => {
 
   it('should handle empty additional paths array', () => {
     // Arrange - Setup test data (mocks already configured in beforeEach)
-    mockGlob.sync.mockReturnValue([]);
+    mockTinyglobby.globSync.mockReturnValue([]);
 
     // Act - Execute the function under test
     const result = searchIgnoredStyles('/test');
 
     // Assert - Verify behavior
-    expect(mockGlob.sync).toHaveBeenCalledTimes(1);
+    expect(mockTinyglobby.globSync).toHaveBeenCalledTimes(1);
     expect(result).toEqual({});
   });
 
   it('should create correct glob patterns', () => {
     // Arrange - Setup test data (mocks already configured in beforeEach)
-    mockGlob.sync.mockReturnValue([]);
+    mockTinyglobby.globSync.mockReturnValue([]);
 
     // Act - Execute the function under test
     searchIgnoredStyles('/root', '/custom/modules', '/another/modules');
 
     // Assert - Verify behavior
     // Verify the exact glob patterns generated
-    expect(mockGlob.sync).toHaveBeenCalledWith('/root/node_modules/@patternfly/react-styles/**/*.css');
-    expect(mockGlob.sync).toHaveBeenCalledWith('/custom/modules/@patternfly/react-styles/**/*.css');
-    expect(mockGlob.sync).toHaveBeenCalledWith('/another/modules/@patternfly/react-styles/**/*.css');
+    expect(mockTinyglobby.globSync).toHaveBeenCalledWith('/root/node_modules/@patternfly/react-styles/**/*.css', { absolute: true });
+    expect(mockTinyglobby.globSync).toHaveBeenCalledWith('/custom/modules/@patternfly/react-styles/**/*.css', { absolute: true });
+    expect(mockTinyglobby.globSync).toHaveBeenCalledWith('/another/modules/@patternfly/react-styles/**/*.css', { absolute: true });
   });
 
   // Test documented functionality from our documentation
   it('should match documentation behavior', () => {
     // Arrange - Setup test data (mocks already configured in beforeEach)
     // This validates our documentation is accurate
-    mockGlob.sync.mockReturnValue(['/test/node_modules/@patternfly/react-styles/css/components/Button/button.css']);
+    mockTinyglobby.globSync.mockReturnValue(['/test/node_modules/@patternfly/react-styles/css/components/Button/button.css']);
 
     // Act - Execute the function under test
     const result = searchIgnoredStyles('/test');
