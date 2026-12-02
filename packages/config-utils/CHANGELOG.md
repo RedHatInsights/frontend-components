@@ -1,3 +1,13 @@
+## 4.14.11 (2026-12-02)
+
+### 🩹 Fixes
+
+- **@redhat-cloud-services/frontend-components-config-utilities:** keep PatternFly discovery working under glob-syntax paths ([#2507](https://github.com/RedHatInsights/frontend-components/pull/2507))
+
+### ❤️ Thank You
+
+- Charles Mulder @charlesmulder
+
 ## 4.14.10 (2026-12-02)
 
 ### 🩹 Fixes
