@@ -28,7 +28,10 @@
     },
     "test:component": {
       "dependsOn": ["^test:component"],
-      "cache": true
+      "cache": true,
+      "options": {
+        "browser": "chrome"
+      }
     },
     "version": {
       "dependsOn": ["^version"]
