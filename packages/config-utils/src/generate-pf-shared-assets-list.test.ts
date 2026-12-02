@@ -1,6 +1,8 @@
 import generatePFSharedAssetsList from './generate-pf-shared-assets-list';
 import * as tinyglobby from 'tinyglobby';
 import * as fs from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
 
 // Mock dependencies
 jest.mock('tinyglobby');
@@ -174,10 +176,12 @@ describe('generatePFSharedAssetsList', () => {
     generatePFSharedAssetsList('/custom/root');
 
     // Assert - Verify behavior
-    expect(mockTinyglobby.globSync).toHaveBeenCalledWith('/custom/root/node_modules/@patternfly/react-core/dist/dynamic/*/**/package.json', {
+    expect(mockTinyglobby.globSync).toHaveBeenCalledWith('node_modules/@patternfly/react-core/dist/dynamic/*/**/package.json', {
+      cwd: '/custom/root',
       absolute: true,
     });
-    expect(mockTinyglobby.globSync).toHaveBeenCalledWith('/custom/root/node_modules/@patternfly/react-icons/dist/dynamic/*/**/package.json', {
+    expect(mockTinyglobby.globSync).toHaveBeenCalledWith('node_modules/@patternfly/react-icons/dist/dynamic/*/**/package.json', {
+      cwd: '/custom/root',
       absolute: true,
     });
   });
@@ -229,5 +233,42 @@ describe('generatePFSharedAssetsList', () => {
       expect(config).toHaveProperty('requiredVersion');
       expect(typeof config.requiredVersion).toBe('string');
     });
+  });
+
+  it('should discover dynamic modules under a root containing parentheses', () => {
+    const realFs = jest.requireActual('fs') as typeof import('fs');
+    const sandbox = realFs.mkdtempSync(join(tmpdir(), 'fec-pf-dynamic-'));
+    try {
+      const app = join(sandbox, 'app(1)');
+      realFs.mkdirSync(app, { recursive: true });
+      realFs.writeFileSync(
+        join(app, 'package.json'),
+        JSON.stringify({
+          dependencies: {
+            '@patternfly/react-core': '^5.2.0',
+            '@patternfly/react-icons': '^5.1.0',
+          },
+        }),
+      );
+      const coreButton = join(app, 'node_modules/@patternfly/react-core/dist/dynamic/Button');
+      const iconsArrow = join(app, 'node_modules/@patternfly/react-icons/dist/dynamic/ArrowIcon');
+      realFs.mkdirSync(coreButton, { recursive: true });
+      realFs.mkdirSync(iconsArrow, { recursive: true });
+      realFs.writeFileSync(join(coreButton, 'package.json'), '{}');
+      realFs.writeFileSync(join(iconsArrow, 'package.json'), '{}');
+
+      jest.isolateModules(() => {
+        jest.unmock('fs');
+        jest.unmock('tinyglobby');
+        const generateAssetsList: typeof generatePFSharedAssetsList = require('./generate-pf-shared-assets-list');
+
+        expect(generateAssetsList(app)).toEqual({
+          '@patternfly/react-core/dist/dynamic/Button': { requiredVersion: '^5.2.0' },
+          '@patternfly/react-icons/dist/dynamic/ArrowIcon': { requiredVersion: '^5.1.0' },
+        });
+      });
+    } finally {
+      realFs.rmSync(sandbox, { recursive: true, force: true });
+    }
   });
 });

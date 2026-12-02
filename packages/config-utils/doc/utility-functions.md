@@ -157,6 +157,8 @@ The function checks for PatternFly packages in both `dependencies` and `devDepen
    - `{root}/node_modules/@patternfly/react-icons/dist/dynamic/*/**/package.json`
 3. **Module Mapping**: Extracts module names and maps them with required versions
 
+The root is used as a literal glob working directory, so glob special characters (e.g. parentheses) in the root path are safe.
+
 *Discovery process verified in: `src/generate-pf-shared-assets-list.test.ts:155-173`*
 
 ### Error Handling
