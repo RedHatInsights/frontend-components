@@ -81,6 +81,8 @@ The function searches for CSS files using the pattern:
 - `{root}/node_modules/@patternfly/react-styles/**/*.css`
 - `{additionalPath}/@patternfly/react-styles/**/*.css`
 
+Roots and additional paths are used as literal glob working directories, so glob special characters (e.g. parentheses) in those paths are safe.
+
 *Search patterns verified in: `src/search-ignored-styles.test.ts:91-100`*
 
 ## generatePFSharedAssetsList
@@ -154,6 +156,8 @@ The function checks for PatternFly packages in both `dependencies` and `devDepen
    - `{root}/node_modules/@patternfly/react-core/dist/dynamic/*/**/package.json`
    - `{root}/node_modules/@patternfly/react-icons/dist/dynamic/*/**/package.json`
 3. **Module Mapping**: Extracts module names and maps them with required versions
+
+The root is used as a literal glob working directory, so glob special characters (e.g. parentheses) in the root path are safe.
 
 *Discovery process verified in: `src/generate-pf-shared-assets-list.test.ts:155-173`*
 

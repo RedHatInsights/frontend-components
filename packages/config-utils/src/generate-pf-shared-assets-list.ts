@@ -35,12 +35,12 @@ const getDynamicModules = (root: string) => {
     return {};
   }
 
-  const componentsGlob = path.resolve(root, 'node_modules/@patternfly/react-core/dist/dynamic/*/**/package.json');
-  const iconsGlob = path.resolve(root, 'node_modules/@patternfly/react-icons/dist/dynamic/*/**/package.json');
+  const componentsGlob = 'node_modules/@patternfly/react-core/dist/dynamic/*/**/package.json';
+  const iconsGlob = 'node_modules/@patternfly/react-icons/dist/dynamic/*/**/package.json';
 
   const files = [
-    { requiredVersion: coreVersion, files: globSync(componentsGlob, { absolute: true }) },
-    { requiredVersion: iconsVersion, files: globSync(iconsGlob, { absolute: true }) },
+    { requiredVersion: coreVersion, files: globSync(componentsGlob, { cwd: path.resolve(root), absolute: true }) },
+    { requiredVersion: iconsVersion, files: globSync(iconsGlob, { cwd: path.resolve(root), absolute: true }) },
   ];
   const modules: {
     [moduleName: string]: {

@@ -15,7 +15,7 @@ function logWarning(message: string) {
 const searchIgnoredStyles = (root: string, ...paths: string[]) => {
   const modulesPaths = [path.join(root, 'node_modules/@patternfly/react-styles'), ...paths.map((path) => `${path}/@patternfly/react-styles`)];
   const result = modulesPaths
-    .map((modulesPath) => globSync(`${modulesPath}/**/*.css`, { absolute: true }))
+    .map((modulesPath) => globSync('**/*.css', { cwd: modulesPath, absolute: true }))
     .flat()
     .reduce(
       (acc, curr) => ({
