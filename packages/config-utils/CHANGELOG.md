@@ -1,3 +1,16 @@
+## 4.14.10 (2026-12-02)
+
+### 🩹 Fixes
+
+- **@redhat-cloud-services/frontend-components-config-utilities:** resolve PatternFly from literal roots ([e9b206d3](https://github.com/RedHatInsights/frontend-components/commit/e9b206d3))
+- **@redhat-cloud-services/frontend-components-config-utilities:** preserve PatternFly import lookup order ([7d7c9186](https://github.com/RedHatInsights/frontend-components/commit/7d7c9186))
+- **@redhat-cloud-services/frontend-components-config-utilities:** ship file discovery dependency ([54317c2c](https://github.com/RedHatInsights/frontend-components/commit/54317c2c))
+
+### ❤️ Thank You
+
+- gpt-6.2-sol
+- Petr Šimon
+
 ## 4.14.9 (2026-11-30)
 
 This was a version bump only for @redhat-cloud-services/frontend-components-config-utilities to align it with other projects, there were no code changes.

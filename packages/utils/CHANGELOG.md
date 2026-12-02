@@ -1,3 +1,10 @@
+## 7.5.19 (2026-12-02)
+
+### 🧱 Updated Dependencies
+
+- Updated @redhat-cloud-services/frontend-components-translations to 5.0.1
+- Updated @redhat-cloud-services/types to 3.7.19
+
 ## 7.5.18 (2026-11-30)
 
 ### 🚀 Features

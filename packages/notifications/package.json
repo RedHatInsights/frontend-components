@@ -1,6 +1,6 @@
 {
   "name": "@redhat-cloud-services/frontend-components-notifications",
-  "version": "6.11.26",
+  "version": "6.11.27",
   "description": "Notifications portal to show toast notifications for RedHat Cloud Services project.",
   "browser": "index.js",
   "module": "esm/index.js",
@@ -26,9 +26,9 @@
     "react-dom": "^18.3.1"
   },
   "dependencies": {
-    "@redhat-cloud-services/frontend-components": "^7.12.0",
-    "@redhat-cloud-services/frontend-components-translations": "^5.0.0",
-    "@redhat-cloud-services/frontend-components-utilities": "^7.5.18"
+    "@redhat-cloud-services/frontend-components": "^7.12.1",
+    "@redhat-cloud-services/frontend-components-translations": "^5.0.1",
+    "@redhat-cloud-services/frontend-components-utilities": "^7.5.19"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

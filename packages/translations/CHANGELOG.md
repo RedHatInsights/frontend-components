@@ -1,3 +1,7 @@
+## 5.0.1 (2026-12-02)
+
+This was a version bump only for @redhat-cloud-services/frontend-components-translations to align it with other projects, there were no code changes.
+
 # 5.0.0 (2026-11-30)
 
 ### 🚀 Features

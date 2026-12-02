@@ -1,3 +1,11 @@
+## 4.11.25 (2026-12-02)
+
+### 🧱 Updated Dependencies
+
+- Updated @redhat-cloud-services/frontend-components-translations to 5.0.1
+- Updated @redhat-cloud-services/frontend-components to 7.12.1
+- Updated @redhat-cloud-services/frontend-components-utilities to 7.5.19
+
 ## 4.11.24 (2026-12-01)
 
 ### 🧱 Updated Dependencies

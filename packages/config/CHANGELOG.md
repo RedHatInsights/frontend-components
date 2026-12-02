@@ -1,3 +1,19 @@
+## 6.14.25 (2026-12-02)
+
+### 🩹 Fixes
+
+- **@redhat-cloud-services/frontend-components-config:** avoid config-load crash under glob override ([01736981](https://github.com/RedHatInsights/frontend-components/commit/01736981))
+
+### 🧱 Updated Dependencies
+
+- Updated @redhat-cloud-services/tsc-transform-imports to 1.3.19
+- Updated @redhat-cloud-services/frontend-components-config-utilities to 4.14.10
+
+### ❤️ Thank You
+
+- gpt-6.2-sol
+- Petr Šimon
+
 ## 6.14.24 (2026-11-30)
 
 ### 🧱 Updated Dependencies
