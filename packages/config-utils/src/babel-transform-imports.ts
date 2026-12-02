@@ -17,7 +17,7 @@ const COMPONENTS_CACHE: { [importName: string]: string } = {};
 
 function firstMatchInRoots(roots: string[], pattern: string): string | undefined {
   for (const root of roots) {
-    const matches = globSync(`${root}/node_modules/${pattern}`, { absolute: true });
+    const matches = globSync(`node_modules/${pattern}`, { cwd: root, absolute: true });
     if (matches.length > 0) {
       // Root priority comes first; only sort competing matches within that root.
       return matches.sort((a, b) => a.localeCompare(b, 'en'))[0];
@@ -94,7 +94,7 @@ function populateCoreCache(roots: string[], moduleOverrides: { [importName: stri
   if (Object.values(COMPONENTS_CACHE).length === 0) {
     Object.entries({ ...MISMATCHED_CORE_MODULES, ...moduleOverrides }).forEach(([importName, pathPartial]) => {
       const expectedPath = `@patternfly/react-core/dist/dynamic/${pathPartial}`;
-      const exists = roots.map((root) => globSync(`${root}/node_modules/${expectedPath}`.replace(/\/\//, '/'), { absolute: true })).flat().length > 0;
+      const exists = roots.some((root) => globSync(`node_modules/${expectedPath}`.replace(/\/\//, '/'), { cwd: root, absolute: true }).length > 0);
       if (!exists) {
         throw new Error(
           `No module found at ${expectedPath} while trying to resolve module overrides! Please verify that ${pathPartial} matches the desired ${importName} component source file path.`,
