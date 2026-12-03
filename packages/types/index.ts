@@ -183,6 +183,8 @@ export type DrawerPanelActions = {
 };
 
 export interface ChromeAPI {
+  /** The locale resolved by Chrome for rendering. */
+  locale: 'en' | 'fr' | 'ja' | 'ko' | 'zh-CN';
   /** @deprecated will be removed from useChrome hook */
   $internal: any;
   addWsEventListener: AddChromeWsEventListener;
