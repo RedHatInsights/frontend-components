@@ -142,4 +142,18 @@ If you want you can have multiple module federation plugins as well, this can be
 
 If you are not using shared config you have to also generate manifest for chrome so we know where to load the app's bootstrap file.
 
-The federated modules helper above generates `fed-mods.json` using the dynamic plugin SDK. If you use a custom module federation setup instead, generate the manifest required by Chrome as part of your build.
+The federated modules helper above generates `fed-mods.json` in the webpack output directory using the dynamic plugin SDK. For a custom setup, use the SDK's `DynamicRemotePlugin` with `pluginManifestFilename: 'fed-mods.json'` to generate the manifest and matching federation entry. Set webpack's `output.publicPath` to the app's asset URL and configure the manifest location in cloudservices config.
+
+For example, the SDK can emit the following manifest for a callback-registered plugin. The name, version, base URL, scripts, and build hash depend on your build:
+
+```json
+{
+  "name": "app1",
+  "version": "1.0.0",
+  "extensions": [],
+  "registrationMethod": "callback",
+  "baseURL": "/apps/starter-app/",
+  "loadScripts": ["app1.js"],
+  "buildHash": "example-build-hash"
+}
+```
