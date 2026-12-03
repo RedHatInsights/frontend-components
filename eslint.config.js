@@ -34,7 +34,6 @@ module.exports = defineConfig(
       'packages/*/**/*.js',
       '!packages/eslint-config/**/*.js',
       '!packages/config/*.js',
-      '!packages/docs/**/*.js',
       '!packages/*/src/**/*.js',
       'src/SmartComponents/SamplePage/',
       'dist/',
