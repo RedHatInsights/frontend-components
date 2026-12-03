@@ -25,6 +25,22 @@ export default MyComponent;
 
 ```
 
+## `useChromeLocale`
+
+Use `useChromeLocale` to get Chrome's resolved rendering locale. It updates when
+the Chrome provider's locale changes. The return type is `'en' | 'fr' | 'ja' |
+'ko' | 'zh-CN'`; it is not the raw SSO profile locale. Use it inside an
+initialized Chrome provider after Chrome with the `locale` API is deployed.
+
+```tsx
+import useChromeLocale from '@redhat-cloud-services/frontend-components/useChromeLocale';
+
+const MyComponent = () => {
+  const locale = useChromeLocale();
+  return <span>{locale}</span>;
+};
+```
+
 ## API methods
 
 ### `appAction`
