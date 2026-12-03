@@ -207,7 +207,7 @@ Simply bump the version app `package.json`. If exists, remove `react-router` fro
 
 ```js
 plugins.push(
- require('@redhat-cloud-services/frontend-components-config/federated-modules')({
+ require('@redhat-cloud-services/frontend-components-config-utilities/federated-modules').default({
    root: resolve(__dirname, '../'),
    shared: [
      {
