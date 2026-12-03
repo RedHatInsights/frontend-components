@@ -13,7 +13,7 @@ function validate(title) {
   // PR input stays in the environment, never interpolated into shell code.
   return spawnSync('bash', ['-c', titleStep.run], {
     encoding: 'utf8',
-    env: { ...process.env, PR_TITLE: title, NX_DAEMON: 'false' },
+    env: { ...process.env, PR_TITLE: title },
     timeout: 30000,
   });
 }
@@ -29,6 +29,7 @@ describe('stacked PR CI', () => {
   test.each([
     'fix: preserve conventional titles',
     '[RHCLOUD-53057] fix: prepare localization',
+    'fix(@redhat-cloud-services/chrome)!: remove old entry point',
     '[RHCLOUD-53057] [RHCLOUD-53058] feat(@redhat-cloud-services/frontend-components-translations): prepare localization',
   ])('accepts %s', (title) => {
     const result = validate(title);
@@ -39,6 +40,8 @@ describe('stacked PR CI', () => {
   test.each([
     '[RHCLOUD-53057] not a conventional title',
     '[RHCLOUD-53057] feat(utils): reject short scopes',
+    'fix(chrome)!: reject short breaking scopes',
+    'feat(@redhat-cloud-services/not-a-project): reject unknown projects',
     '[RHCLOUD-53057] feat: reject missing scopes',
     '[RHCLOUD-53057] fix: Reject uppercase subjects',
     '[RHCLOUD-53057] fix:',

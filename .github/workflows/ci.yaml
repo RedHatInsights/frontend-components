@@ -112,6 +112,8 @@ jobs:
       - name: install
         shell: bash
         run: npm ci
+      - name: Install title linter for workflow tests
+        run: npm ci --prefix .github/pr-title --ignore-scripts --no-audit
       - name: Test commitlint config
         run: NODE_OPTIONS="--experimental-vm-modules" npx jest --config=commitlint.jest.config.js
       - name: Validate current commit on push
