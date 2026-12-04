@@ -2,6 +2,7 @@ import React from 'react';
 import ConditionalFilter from './ConditionalFilter';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { IntlProvider } from 'react-intl';
 
 const config = [
   {
@@ -96,6 +97,31 @@ describe('ConditionalFilter', () => {
         const { container } = render(<ConditionalFilter {...initialProps} items={config} value={value} onChange={onChange} />);
         expect(container).toMatchSnapshot();
       });
+    });
+
+    it('keeps stable select menu OUIA IDs with a translated placeholder and preserves explicit IDs', async () => {
+      const messages = { 'components.conditionalFilter.filterBy': 'Filtrer par {label}' };
+
+      for (const type of ['checkbox', 'radio', 'singleSelect']) {
+        const filter = (ouiaId) => (
+          <IntlProvider locale="en" messages={messages}>
+            <ConditionalFilter items={[{ type, label: 'Status', filterValues: { items: [{ label: 'Active', value: 'active' }], ouiaId } }]} />
+          </IntlProvider>
+        );
+        const { rerender, unmount } = render(filter(undefined));
+
+        await act(async () => {
+          await userEvent.click(screen.getByText('Filtrer par Status'));
+        });
+
+        const getMenu = () =>
+          screen.getByRole(type === 'checkbox' ? 'menu' : 'listbox', { name: 'Options menu' }).closest('[data-ouia-component-type="PF6/Select"]');
+        expect(getMenu()).toHaveAttribute('data-ouia-component-id', 'Filter by Status');
+
+        rerender(filter('status-filter'));
+        expect(getMenu()).toHaveAttribute('data-ouia-component-id', 'status-filter');
+        unmount();
+      }
     });
 
     it('should render correctly with one filter', () => {
