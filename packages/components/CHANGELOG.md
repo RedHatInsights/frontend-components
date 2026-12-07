@@ -1,3 +1,18 @@
+## 7.13.0 (2026-12-07)
+
+### 🚀 Features
+
+- **@redhat-cloud-services/frontend-components:** expose Chrome locale hook ([#2510](https://github.com/RedHatInsights/frontend-components/pull/2510))
+
+### 🧱 Updated Dependencies
+
+- Updated @redhat-cloud-services/frontend-components-utilities to 7.5.20
+- Updated @redhat-cloud-services/types to 3.7.20
+
+### ❤️ Thank You
+
+- Řehoř
+
 ## 7.12.1 (2026-12-02)
 
 ### 🧱 Updated Dependencies
