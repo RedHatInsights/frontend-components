@@ -5,7 +5,7 @@ Since we are enabling federated modules in chrome apps need to adapt to this cha
 This migration update consists of 4 steps
 
 1) Update version of related packages
-2) Add federated modules plugin (there's a helper plugin in `@redhat-cloud-services/frontend-components-config/federated-modules` usage of it is optional)
+2) Add federated modules plugin (the helper in `@redhat-cloud-services/frontend-components-config-utilities/federated-modules` is optional)
 3) Change exporting of your app
 4) Add module path to cloudservices config
 
@@ -17,6 +17,7 @@ In order to fully use federated modules you have to update the version of these 
 * webpack: >= 5.9.0
 * webpack-cli: >= 4.2.0
 * @redhat-cloud-services/frontend-components-config: >= 4.0.0 - if you are using it
+* @redhat-cloud-services/frontend-components-config-utilities - if you use the helper plugin
 ```
 
 And change your prod/start scripts (webpack now uses different script to run dev-server)
@@ -34,7 +35,7 @@ With all packages updated and installed you should be on good way to fully use n
 
 ```
 plugins.push(
-  require('@redhat-cloud-services/frontend-components-config/federated-modules')({
+  require('@redhat-cloud-services/frontend-components-config-utilities/federated-modules').default({
     root: resolve(__dirname, '../'),
     // exposes: {}, - uncomment and fill in if you want to control what is exposed
     // shared : [], - uncomment and add your shared modules
@@ -141,27 +142,18 @@ If you want you can have multiple module federation plugins as well, this can be
 
 If you are not using shared config you have to also generate manifest for chrome so we know where to load the app's bootstrap file.
 
-**optional** use `@redhat-cloud-services/frontend-components-config/chunk-mapper`. The plugin that we use to define manifest can be used without using the shared config
-```
-const ChunkMapper = require('@redhat-cloud-services/frontend-components-config/chunk-mapper');
-{
-    // rest of your webpack config
-    plugins: [
-        // rest of your plugins
-        new ChunkMapper({
-            modules: [ 'app1' ] // list of your federated modules
-        })
-    ]
-}
-```
+The federated modules helper above generates `fed-mods.json` in the webpack output directory using the dynamic plugin SDK. For a custom setup, use the SDK's `DynamicRemotePlugin` with `pluginManifestFilename: 'fed-mods.json'` to generate the manifest and matching federation entry. Set webpack's `output.publicPath` to the app's asset URL and configure the manifest location in cloudservices config.
 
-The final manifest should be located in your `dist` folder and have name `fed-mods.json`, optionally you can set the name of the file in cloudservices config `manifest: js/folder/custom-manifest.json`.
+For example, the SDK can emit the following manifest for a callback-registered plugin. The name, version, base URL, scripts, and build hash depend on your build:
 
-The shape of your manifest should be
-```
+```json
 {
-    "app1": { // same name as in ref1
-        "entry": ["/apps/starter-app/app1.js"] // value passed in ref2 denoted with `/apps/$APP_NAME`
-    }
+  "name": "app1",
+  "version": "1.0.0",
+  "extensions": [],
+  "registrationMethod": "callback",
+  "baseURL": "/apps/starter-app/",
+  "loadScripts": ["app1.js"],
+  "buildHash": "example-build-hash"
 }
 ```

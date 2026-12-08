@@ -4,7 +4,7 @@ If you don't want to dig trough  webpack's [module-federation/](https://webpack.
 
 ```JS
 plugins.push(
-    require('@redhat-cloud-services/frontend-components-config/federated-modules')({
+    require('@redhat-cloud-services/frontend-components-config-utilities/federated-modules').default({
         root: resolve(__dirname, '../'),
         // exposes: { './RootApp': './src/AppEntry.js' },
         // shared: [{ react: { singleton: true, requiredVersion: 17.0.0 } }],
@@ -57,6 +57,8 @@ This packages exposes these federated shared dependencies
 
 ## Extensions plugin
 
+The extensions plugin is deprecated; the default config already supports extensions. The following example is retained for existing configurations.
+
 In order to share some code into extension points or to add new extension point we can use `ExtensionsPlugin`
 
 Simply import it in your webpack config and add it to your plugins
@@ -64,7 +66,7 @@ Simply import it in your webpack config and add it to your plugins
 ```JS
 const { resolve } = require('path');
 const config = require('@redhat-cloud-services/frontend-components-config');
-const ExtensionsPlugin = require('@redhat-cloud-services/frontend-components-config/extensions-plugin');
+const ExtensionsPlugin = require('@redhat-cloud-services/frontend-components-config-utilities/extensions-plugin');
 
 const { config: webpackConfig, plugins } = config({
   rootFolder: resolve(__dirname, '../'),
@@ -72,7 +74,7 @@ const { config: webpackConfig, plugins } = config({
 });
 
 plugins.push(
-  require('@redhat-cloud-services/frontend-components-config/federated-modules')({
+  require('@redhat-cloud-services/frontend-components-config-utilities/federated-modules').default({
     root: resolve(__dirname, '../'),
   }),
   new ExtensionsPlugin({})
