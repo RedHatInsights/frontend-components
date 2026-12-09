@@ -179,6 +179,24 @@ export const TranslatedTagTableEmptyState: Story = {
   },
 };
 
+export const TranslatedTagModalWithoutSystemName: Story = {
+  render: () => (
+    <IntlProvider locale="en" messages={{ 'components.tagModal.tags': 'Toutes les étiquettes' }}>
+      <TagModal isOpen hasAnimations={false} rows={tags} pagination={pagination} loaded toggleModal={toggleModal} />
+    </IntlProvider>
+  ),
+  play: async () => {
+    const dialog = within(await screen.findByRole('dialog'));
+    const heading = dialog.getByRole('heading', { level: 1 });
+    const grid = dialog.getByRole('grid');
+
+    await expect(heading).toHaveAccessibleName('Toutes les étiquettes');
+    await expect(grid).toHaveAccessibleName('Toutes les étiquettes');
+    await expect(heading).not.toHaveAccessibleName(/undefined/i);
+    await expect(grid).not.toHaveAccessibleName(/undefined/i);
+  },
+};
+
 const CustomTagModal = () => (
   <TagModal
     isOpen

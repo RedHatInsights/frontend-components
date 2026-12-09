@@ -121,6 +121,11 @@ class TagModal extends Component<
       ...props
     } = this.props;
 
+    const modalTitle =
+      title ||
+      (typeof systemName === 'string' && systemName.length > 0
+        ? intl.formatMessage(messages.tagModalTagsFor, { systemName })
+        : intl.formatMessage(messages.tagModalTags));
     const isTabbed = Array.isArray(tabNames);
     const defaultColumns = [{ title: intl.formatMessage(messages.tagModalName) }, { title: intl.formatMessage(messages.tagModalTagSource) }];
 
@@ -132,7 +137,7 @@ class TagModal extends Component<
         onClose={() => toggleModal(undefined, false)}
         variant="medium"
       >
-        <ModalHeader title={title || intl.formatMessage(messages.tagModalTagsFor, { systemName })} />
+        <ModalHeader title={modalTitle} />
         <ModalBody>
           {isTabbed ? (
             <Tabs activeKey={this.state.activeTabKey} onSelect={this.handleTabClick}>

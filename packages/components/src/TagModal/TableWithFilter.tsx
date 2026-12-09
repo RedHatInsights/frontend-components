@@ -66,6 +66,18 @@ const TableWithFilter = ({
 }: TableWithFilterProps) => {
   const intl = useIntlWithFallback();
   const usesDefaultEntity = entityName === undefined;
+  let tableName = title;
+  if (!tableName) {
+    const hasSystemName = typeof systemName === 'string' && systemName.length > 0;
+    if (usesDefaultEntity) {
+      tableName = hasSystemName
+        ? intl.formatMessage(messages.tableWithFilterDefaultTableName, { systemName })
+        : intl.formatMessage(messages.tagModalTags);
+    } else {
+      tableName = hasSystemName ? `${systemName} ${entityName}` : entityName;
+    }
+  }
+
   const onRowSelect = ({ isSelected, rowId }: { isSelected?: boolean; rowId: number }) => {
     const currRow = rows?.[rowId];
     if (currRow && onSelect) {
@@ -129,12 +141,7 @@ const TableWithFilter = ({
       {children}
       {loaded ? (
         <Table
-          aria-label={
-            title ||
-            (usesDefaultEntity
-              ? intl.formatMessage(messages.tableWithFilterDefaultTableName, { systemName: String(systemName) })
-              : `${systemName} ${entityName}`)
-          }
+          aria-label={tableName}
           variant={TableVariant.compact}
           className="ins-c-tag-modal__table"
           cells={columns}

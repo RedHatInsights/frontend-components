@@ -518,6 +518,11 @@ export default defineMessages({
     defaultMessage: 'Cancel',
   },
   tagModalName: { description: 'Column heading for tag names in the tag-selection modal.', id: 'components.tagModal.name', defaultMessage: 'Name' },
+  tagModalTags: {
+    description: 'Generic tag modal heading and tags table accessible name when no system name is supplied.',
+    id: 'components.tagModal.tags',
+    defaultMessage: 'Tags',
+  },
   tagModalTagsFor: {
     description: 'Tag-selection modal heading. {systemName} is the supplied system display name; do not translate the name itself.',
     id: 'components.tagModal.tagsFor',
