@@ -66,6 +66,7 @@ const TableWithFilter = ({
 }: TableWithFilterProps) => {
   const intl = useIntlWithFallback();
   const usesDefaultEntity = entityName === undefined;
+  const emptyStateValues = { entityName, br: () => <br /> };
   let tableName = title;
   if (!tableName) {
     const hasSystemName = typeof systemName === 'string' && systemName.length > 0;
@@ -157,17 +158,19 @@ const TableWithFilter = ({
                             <Bullseye>
                               <EmptyState
                                 headingLevel="h5"
-                                titleText={intl.formatMessage(
-                                  usesDefaultEntity ? messages.tableWithFilterNoTags : messages.tableWithFilterNoEntities,
-                                  { entityName },
-                                )}
+                                titleText={
+                                  usesDefaultEntity
+                                    ? intl.formatMessage(messages.tableWithFilterNoTags, { entityName })
+                                    : intl.formatMessage(messages.tableWithFilterNoEntities, { entityName })
+                                }
                                 variant={EmptyStateVariant.full}
                               >
                                 <EmptyStateBody>
-                                  <FormattedMessage
-                                    {...(usesDefaultEntity ? messages.tableWithFilterNoMatchingTags : messages.tableWithFilterNoMatches)}
-                                    values={{ entityName, br: () => <br /> }}
-                                  />
+                                  {usesDefaultEntity ? (
+                                    <FormattedMessage {...messages.tableWithFilterNoMatchingTags} values={emptyStateValues} />
+                                  ) : (
+                                    <FormattedMessage {...messages.tableWithFilterNoMatches} values={emptyStateValues} />
+                                  )}
                                 </EmptyStateBody>
                               </EmptyState>
                             </Bullseye>
