@@ -1,3 +1,4 @@
+import { useIntlWithFallback } from '@redhat-cloud-services/frontend-components-translations/localization';
 import React, { useState } from 'react';
 import { MenuToggle } from '@patternfly/react-core/dist/dynamic/components/MenuToggle';
 import { Radio } from '@patternfly/react-core/dist/dynamic/components/Radio';
@@ -6,6 +7,7 @@ import { SelectList } from '@patternfly/react-core/dist/dynamic/components/Selec
 import { SelectOption } from '@patternfly/react-core/dist/dynamic/components/Select';
 
 import { FilterItem, FilterValue, isFilterValue } from './TextFilter';
+import messages from '../messages';
 
 export interface RadioFilterProps {
   /** Optional className. */
@@ -22,6 +24,8 @@ export interface RadioFilterProps {
   ) => void;
   /** Optional select value placeholder. */
   placeholder?: string;
+  /** Optional automation ID for the select menu. */
+  ouiaId?: string;
   /** Optional list of selected values. */
   value?: string | FilterValue | Record<string, any>;
   /** Input element react ref for TextFilter */
@@ -34,7 +38,9 @@ export interface RadioFilterProps {
  * It was not designed to be used as a standalone component, but rather within conditionalFilter.
  */
 const RadioFilter = ({ items = [], onChange = () => undefined, isDisabled = false, ...props }: RadioFilterProps) => {
-  const { placeholder, className, value } = props;
+  const intl = useIntlWithFallback();
+
+  const { placeholder, ouiaId = placeholder, className, value } = props;
   const [isExpanded, setExpanded] = useState(false);
 
   const calculateSelected = () => {
@@ -51,10 +57,10 @@ const RadioFilter = ({ items = [], onChange = () => undefined, isDisabled = fals
   return (
     <Select
       className={className}
-      aria-label="Select Input"
+      aria-label={intl.formatMessage(messages.radioFilterSelectInput)}
       toggle={(menuRef) => (
         <MenuToggle
-          aria-label="Options menu"
+          aria-label={intl.formatMessage(messages.radioFilterOptionsMenu)}
           isExpanded={isExpanded}
           onClick={() => setExpanded((prev) => !prev)}
           isDisabled={isDisabled}
@@ -67,10 +73,10 @@ const RadioFilter = ({ items = [], onChange = () => undefined, isDisabled = fals
       onOpenChange={(value) => setExpanded(value)}
       onSelect={(event, value) => onSelect(event, value as string | FilterValue)}
       isOpen={isExpanded}
-      ouiaId={placeholder}
+      ouiaId={ouiaId}
       popperProps={{ appendTo: 'inline' }}
     >
-      <SelectList aria-label="Options menu">
+      <SelectList aria-label={intl.formatMessage(messages.radioFilterOptionsMenu)}>
         {items.map(({ value, isChecked, onChange, label, id, ...item }, key) => (
           <SelectOption {...item} key={id || key} value={value || '' + key}>
             <Radio

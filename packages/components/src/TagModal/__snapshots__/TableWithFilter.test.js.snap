@@ -185,7 +185,7 @@ exports[`TableWithFilter should render loading and pagination 1`] = `
 exports[`TableWithFilter should render with data 1`] = `
 <div>
   <table
-    aria-label="undefined tags"
+    aria-label="Tags"
     class="ins-c-tag-modal__table pf-v6-c-table pf-m-grid-md pf-m-compact"
     data-ouia-component-id="OUIA-Generated-Table-:rg:"
     data-ouia-component-type="PF6/Table"
@@ -465,7 +465,7 @@ exports[`TableWithFilter should render with data and bulk select with calculate 
     </div>
   </div>
   <table
-    aria-label="undefined tags"
+    aria-label="Tags"
     class="ins-c-tag-modal__table pf-v6-c-table pf-m-grid-md pf-m-compact"
     data-ouia-component-id="OUIA-Generated-Table-:r32:"
     data-ouia-component-type="PF6/Table"
@@ -1014,7 +1014,7 @@ exports[`TableWithFilter should render with data and bulk select without calcula
     </div>
   </div>
   <table
-    aria-label="undefined tags"
+    aria-label="Tags"
     class="ins-c-tag-modal__table pf-v6-c-table pf-m-grid-md pf-m-compact"
     data-ouia-component-id="OUIA-Generated-Table-:r22:"
     data-ouia-component-type="PF6/Table"
@@ -1579,7 +1579,7 @@ exports[`TableWithFilter should render with data and filters 1`] = `
     </div>
   </div>
   <table
-    aria-label="undefined tags"
+    aria-label="Tags"
     class="ins-c-tag-modal__table pf-v6-c-table pf-m-grid-md pf-m-compact"
     data-ouia-component-id="OUIA-Generated-Table-:r1i:"
     data-ouia-component-type="PF6/Table"
@@ -1806,7 +1806,7 @@ exports[`TableWithFilter should render with data and pagination 1`] = `
     </div>
   </div>
   <table
-    aria-label="undefined tags"
+    aria-label="Tags"
     class="ins-c-tag-modal__table pf-v6-c-table pf-m-grid-md pf-m-compact"
     data-ouia-component-id="OUIA-Generated-Table-:rq:"
     data-ouia-component-type="PF6/Table"
