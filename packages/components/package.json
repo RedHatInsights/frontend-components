@@ -1,6 +1,6 @@
 {
   "name": "@redhat-cloud-services/frontend-components",
-  "version": "7.13.0",
+  "version": "7.14.0",
   "description": "Common components for RedHat Cloud Services project.",
   "main": "index.js",
   "module": "esm/index.js",
@@ -40,7 +40,7 @@
   "dependencies": {
     "@patternfly/react-component-groups": "^6.7.0",
     "@redhat-cloud-services/frontend-components-translations": "^5.0.1",
-    "@redhat-cloud-services/frontend-components-utilities": "^7.5.20",
+    "@redhat-cloud-services/frontend-components-utilities": "^7.5.21",
     "@redhat-cloud-services/types": "^3.7.20",
     "classnames": "^2.5.1",
     "sanitize-html": "^2.18.2"

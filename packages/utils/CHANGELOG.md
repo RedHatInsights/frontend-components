@@ -1,3 +1,13 @@
+## 7.5.21 (2026-12-10)
+
+### 🚀 Features
+
+- **@redhat-cloud-services/frontend-components:** localize shared defaults ([#2495](https://github.com/RedHatInsights/frontend-components/pull/2495))
+
+### ❤️ Thank You
+
+- Petr Šimon
+
 ## 7.5.20 (2026-12-07)
 
 ### 🧱 Updated Dependencies

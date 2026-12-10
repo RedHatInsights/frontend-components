@@ -1,3 +1,10 @@
+## 6.11.29 (2026-12-10)
+
+### 🧱 Updated Dependencies
+
+- Updated @redhat-cloud-services/frontend-components to 7.14.0
+- Updated @redhat-cloud-services/frontend-components-utilities to 7.5.21
+
 ## 6.11.28 (2026-12-07)
 
 ### 🧱 Updated Dependencies
