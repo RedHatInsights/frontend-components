@@ -10,8 +10,10 @@ function serveLocalFile(url: string, path: string, target = 'https://ci.cloud.re
     changeOrigin: true,
     autoRewrite: true,
     selfHandleResponse: true,
-    onProxyReq: (_pr: unknown, _req: unknown, res: Response) => {
-      res.sendFile(path);
+    on: {
+      proxyReq: (_pr: unknown, _req: unknown, res: Response) => {
+        res.sendFile(path);
+      },
     },
   };
 }

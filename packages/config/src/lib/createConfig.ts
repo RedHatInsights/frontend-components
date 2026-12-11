@@ -55,6 +55,7 @@ export interface CreateConfigOptions extends CommonConfigOptions {
   stripAllPfStyles?: boolean;
   blockLegacyChrome?: boolean;
   devtool?: Configuration['devtool'];
+  /** @deprecated SPDY has been removed. Use https instead. */
   _unstableSpdy?: boolean;
   frontendCRDPath?: string;
   deploymentBuild?: boolean;
@@ -107,13 +108,16 @@ export const createConfig = ({
   stripAllPfStyles = false,
   blockLegacyChrome,
   devtool = false,
-  // enables SPDY as a dev server
+  // Retained only to provide a clear migration error for existing consumers.
   _unstableSpdy = false,
   frontendCRDPath = path.resolve(rootFolder, 'deploy/frontend.yaml'),
   deploymentBuild = false,
   sslCert,
   sslKey,
 }: CreateConfigOptions): Configuration => {
+  if (_unstableSpdy) {
+    throw new Error('_unstableSpdy is no longer supported. Remove it and use https: true instead.');
+  }
   if (typeof _unstableHotReload !== 'undefined') {
     fecLogger(LogType.warn, `The _unstableHotReload option in shared webpack config is deprecated. Use hotReload config instead.`);
   }
@@ -127,11 +131,7 @@ export const createConfig = ({
   // Determine dev server HTTPS configuration.
   // If mkcert-generated .pem files exist in the consumer app's root folder,
   // use them for locally-trusted certificates (avoids Chrome ERR_TOO_MANY_RETRIES).
-  let serverConfig: string | { type: string; options: { cert: Buffer; key: Buffer } } = _unstableSpdy
-    ? 'spdy'
-    : https || Boolean(useProxy)
-      ? 'https'
-      : 'http';
+  let serverConfig: string | { type: string; options: { cert: Buffer; key: Buffer } } = https || Boolean(useProxy) ? 'https' : 'http';
 
   if (serverConfig === 'https') {
     // sslCert and sslKey must be provided together to avoid mixing unrelated cert/key sources.
