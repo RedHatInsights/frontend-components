@@ -25,6 +25,8 @@ export interface TagModalProps extends Omit<
   toggleModal: (e?: React.MouseEventHandler<HTMLButtonElement> | React.MouseEvent<HTMLButtonElement, MouseEvent>, open?: boolean) => void;
   isOpen: boolean;
   tabNames?: string[];
+  /** Complete tab titles rendered as-is (no prefix). Use for localized labels. Takes precedence over tabNames. */
+  tabTitles?: React.ReactNode[];
   onApply?: (...args: unknown[]) => void;
   rows: IRow[] | IRow[][];
   columns?: (string | ICell)[] | (string | ICell)[][];
@@ -114,6 +116,7 @@ class TagModal extends Component<
       filters,
       onApply,
       tabNames,
+      tabTitles,
       onSelect,
       onUpdateData = () => undefined,
       selected,
@@ -126,7 +129,8 @@ class TagModal extends Component<
       (typeof systemName === 'string' && systemName.length > 0
         ? intl.formatMessage(messages.tagModalTagsFor, { systemName })
         : intl.formatMessage(messages.tagModalTags));
-    const isTabbed = Array.isArray(tabNames);
+    const tabs = tabTitles ?? tabNames;
+    const isTabbed = Array.isArray(tabs);
     const defaultColumns = [{ title: intl.formatMessage(messages.tagModalName) }, { title: intl.formatMessage(messages.tagModalTagSource) }];
 
     return (
@@ -141,13 +145,13 @@ class TagModal extends Component<
         <ModalBody>
           {isTabbed ? (
             <Tabs activeKey={this.state.activeTabKey} onSelect={this.handleTabClick}>
-              {tabNames.map((item, key) => (
+              {tabs.map((item, key) => (
                 <Tab
                   key={key}
                   eventKey={key}
                   title={
                     <TabTitleText>
-                      <FormattedMessage {...messages.tagModalAll} values={{ name: item }} />
+                      {tabTitles ? item : <FormattedMessage {...messages.tagModalAll} values={{ name: tabNames?.[key] }} />}
                     </TabTitleText>
                   }
                 >
