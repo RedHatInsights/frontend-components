@@ -1,3 +1,14 @@
+## 7.15.0 (2026-12-11)
+
+### 🚀 Features
+
+- **@redhat-cloud-services/frontend-components:** accept complete TagModal tab titles ([#2512](https://github.com/RedHatInsights/frontend-components/pull/2512))
+
+### ❤️ Thank You
+
+- gpt-6.2-sol via EnMaaS
+- Petr Šimon
+
 ## 7.14.0 (2026-12-10)
 
 ### 🚀 Features
