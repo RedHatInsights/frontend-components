@@ -4,6 +4,9 @@
   "description": "Utilities for shared config used in Red Hat Cloud Services project.",
   "main": "index.js",
   "types": "index.d.ts",
+  "engines": {
+    "node": "^22.15.0 || ^24.0.0 || >=26.0.0"
+  },
   "publishConfig": {
     "access": "public"
   },
@@ -22,7 +25,7 @@
   },
   "peerDependencies": {
     "webpack": "^5.112.2",
-    "webpack-dev-server": "^5.2.7"
+    "webpack-dev-server": "^6.2.1"
   },
   "dependencies": {
     "@openshift/dynamic-plugin-sdk-webpack": "^4.1.0",
@@ -38,6 +41,7 @@
     "@types/http-server": "^0.12.4",
     "@types/js-yaml": "^4.0.9",
     "@types/jws": "^3.2.11",
-    "@types/node-fetch": "^2.6.13"
+    "@types/node-fetch": "^2.6.13",
+    "webpack-dev-server": "6.2.1"
   }
 }
