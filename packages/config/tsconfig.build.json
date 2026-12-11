@@ -7,7 +7,12 @@
     "module": "commonjs",
     "target": "ES5",
     "rootDir": "src",
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "paths": {
+      "webpack-dev-server": ["packages/config/node_modules/webpack-dev-server", "node_modules/webpack-dev-server"],
+      "@redhat-cloud-services/frontend-components-config-utilities": ["dist/@redhat-cloud-services/frontend-components-config-utilities"],
+      "@redhat-cloud-services/frontend-components-config-utilities/*": ["dist/@redhat-cloud-services/frontend-components-config-utilities/*"]
+    }
   },
   "include": ["src/**/*.ts"],
   "exclude": ["jest.config.ts", "src/**/*.spec.ts", "src/**/*.test.ts", "src/**/*.test.tsx", "src/**/*.test.jsx", "src/**/*.spec.js", "src/**/*.test.js"]

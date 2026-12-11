@@ -117,6 +117,11 @@ test('https', () => {
   expect(devServer.server).toBe('https');
 });
 
+test('legacy SPDY option reports its HTTPS replacement', () => {
+  expect(() => configBuilder({ _unstableSpdy: true })).toThrow('_unstableSpdy is no longer supported. Remove it and use https: true instead.');
+  expect(configBuilder({ _unstableSpdy: false }).devServer.server).toBe('http');
+});
+
 describe('mkcert certificate detection', () => {
   const fs = require('fs');
   const originalExistsSync = fs.existsSync;

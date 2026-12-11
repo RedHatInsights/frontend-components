@@ -4,6 +4,9 @@
   "description": "Config plugins and settings for RedHat Cloud Services project.",
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
+  "engines": {
+    "node": "^22.15.0 || ^24.0.0 || >=26.0.0"
+  },
   "files": [
     "/lib",
     "/bin"
@@ -67,7 +70,7 @@
     "wait-on": "^7.2.0",
     "webpack": "^5.112.2",
     "webpack-cli": "^5.1.4",
-    "webpack-dev-server": "5.2.7",
+    "webpack-dev-server": "6.2.1",
     "yargs": "^17.7.3"
   },
   "devDependencies": {
