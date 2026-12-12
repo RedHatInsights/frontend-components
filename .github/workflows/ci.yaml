@@ -80,7 +80,7 @@ jobs:
       - name: Install Cypress Binary
         run: npx cypress install
       - name: Run component tests
-        uses: cypress-io/github-action@18016a55674bd02cabf197de5762a1710cb5577c # v7.4.9
+        uses: cypress-io/github-action@0e7f4b3b230a150d0d6fc4ab044a593e2c497601 # v7.4.11
         with:
           install: false
           command: npx nx affected -t test:component --exclude=demo --outputStyle=static --parallel=1
