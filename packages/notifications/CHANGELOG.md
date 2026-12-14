@@ -1,3 +1,15 @@
+## 6.12.0 (2026-12-14)
+
+### 🚀 Features
+
+- **@redhat-cloud-services/frontend-components-advisor-components,@redhat-cloud-services/frontend-components-notifications,@redhat-cloud-services/frontend-components-remediations,@redhat-cloud-services/rule-components:** localize defaults ([#2496](https://github.com/RedHatInsights/frontend-components/pull/2496))
+
+### ❤️ Thank You
+
+- gpt-6.1-sol
+- gpt-6.2-sol via EnMaaS
+- Petr Šimon
+
 ## 6.11.30 (2026-12-11)
 
 ### 🧱 Updated Dependencies
