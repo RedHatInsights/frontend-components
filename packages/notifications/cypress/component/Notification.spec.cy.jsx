@@ -3,7 +3,15 @@ import { IntlProvider } from 'react-intl';
 import Notification from '../../src/Notification';
 import '@patternfly/patternfly/patternfly.css';
 
-const notification = { id: 'opaque-id', title: 'Title', description: 'Description', variant: 'success', dismissable: false };
+const notification = {
+  id: 'opaque-id',
+  title: 'Title',
+  description: 'Description',
+  variant: 'success',
+  dismissable: false,
+  autoDismiss: false,
+  onDismiss: () => {},
+};
 
 describe('localized notification defaults', () => {
   it('preserves the whole English tracking message', () => {
