@@ -1,3 +1,7 @@
+## 3.7.21 (2026-12-14)
+
+This was a version bump only for @redhat-cloud-services/types to align it with other projects, there were no code changes.
+
 ## 3.7.20 (2026-12-07)
 
 ### 🚀 Features

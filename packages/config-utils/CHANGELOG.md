@@ -1,3 +1,7 @@
+## 4.14.12 (2026-12-14)
+
+This was a version bump only for @redhat-cloud-services/frontend-components-config-utilities to align it with other projects, there were no code changes.
+
 ## 4.14.11 (2026-12-02)
 
 ### 🩹 Fixes
