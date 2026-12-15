@@ -111,6 +111,11 @@
     "webpack": "^5.112.2",
     "whatwg-fetch": "^3.6.20"
   },
+  "overrides": {
+    "@openshift/dynamic-plugin-sdk@9.1.0": {
+      "zod": "4.6.7"
+    }
+  },
   "scripts": {
     "nx": "nx",
     "build": "nx run-many --target=build --exclude=demo --output-style=stream",
