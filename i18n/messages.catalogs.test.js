@@ -2,9 +2,12 @@ const { execFileSync, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const catalog = require('../../../i18n/translation-template.json');
+const catalog = require('./translation-template.json');
+
+const root = path.resolve(__dirname, '..');
 
 const packages = [
+  ['translations', 'default', 'js'],
   ['components', 'components', 'ts'],
   ['advisor-components', 'advisorComponents', 'ts'],
   ['notifications', 'notifications', 'ts'],
@@ -20,7 +23,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const Module = require('node:module');
 const ts = require('typescript');
-function loadSource(file) {
+function readOwningManifest(file) {
+  return JSON.parse(fs.readFileSync(path.resolve(path.dirname(file), '../package.json'), 'utf8'));
+}
+function loadSource(file, manifest = readOwningManifest(file)) {
   const code = ts.transpileModule(fs.readFileSync(file, 'utf8'), {
     fileName: file.replace(/\\.js$/, '.jsx'),
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.ReactJSX },
@@ -28,9 +34,8 @@ function loadSource(file) {
   const compiled = new Module(file, module);
   compiled.filename = file;
   compiled.paths = Module._nodeModulePaths(path.dirname(file));
-  const manifest = JSON.parse(fs.readFileSync(path.resolve(path.dirname(file), '../package.json'), 'utf8'));
   compiled.require = name => {
-    if (name.startsWith('.')) return loadSource(Module.createRequire(file).resolve(name));
+    if (name.startsWith('.')) return loadSource(Module.createRequire(file).resolve(name), manifest);
     const dependency = name.startsWith('@') ? name.split('/').slice(0, 2).join('/') : name.split('/')[0];
     if (!['dependencies', 'peerDependencies', 'optionalDependencies'].some(field => manifest[field]?.[dependency])) {
       throw new Error(manifest.name + ' imports undeclared runtime dependency ' + dependency);
@@ -49,12 +54,13 @@ describe('package message descriptors', () => {
   const loadFixture = (helper) => {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'descriptor-loader-'));
     try {
-      fs.mkdirSync(path.join(directory, 'src'));
+      fs.mkdirSync(path.join(directory, 'src/helpers'), { recursive: true });
       fs.writeFileSync(path.join(directory, 'package.json'), JSON.stringify({ name: 'descriptor-fixture', dependencies: {} }));
       fs.writeFileSync(path.join(directory, 'src/messages.js'), "export { default } from './helper';");
-      fs.writeFileSync(path.join(directory, 'src/helper.js'), helper);
+      fs.writeFileSync(path.join(directory, 'src/helper.js'), "export { default } from './helpers/labels';");
+      fs.writeFileSync(path.join(directory, 'src/helpers/labels.js'), helper);
       return spawnSync(process.execPath, ['-e', load, path.join(directory, 'src/messages.js')], {
-        cwd: path.resolve(__dirname, '../../..'),
+        cwd: root,
         encoding: 'utf8',
         timeout: 30000,
       });
@@ -63,7 +69,7 @@ describe('package message descriptors', () => {
     }
   };
 
-  test('compiles relative source helpers without treating them as dependencies', () => {
+  test('compiles nested relative source helpers without treating them as dependencies', () => {
     const result = loadFixture("export default { greeting: { id: 'fixture.greeting', defaultMessage: 'Hello' } };");
     expect(result.stderr).toBe('');
     expect(result.status).toBe(0);
@@ -77,7 +83,6 @@ describe('package message descriptors', () => {
   });
 
   test.each(packages)('%s retains exact catalog IDs and English descriptors', (folder, prefix, extension) => {
-    const root = path.resolve(__dirname, '../../..');
     const descriptors = JSON.parse(
       execFileSync(process.execPath, ['-e', load, `packages/${folder}/src/messages.${extension}`], {
         cwd: root,

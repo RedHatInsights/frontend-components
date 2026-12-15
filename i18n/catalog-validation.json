@@ -16,7 +16,13 @@
   ],
   "catalogDirectories": [{ "path": "locales" }],
   "sourceLint": {
-    "files": ["packages/*/src/**/!(*.test|*.spec|*.stories|*.d|test-setup).{js,jsx,ts,tsx}"],
+    "files": ["packages/*/src/**/*.{js,jsx,ts,tsx}"],
+    "ignores": [
+      "packages/*/src/**/*.{test,spec,stories}.{js,jsx,ts,tsx}",
+      "packages/*/src/**/{__tests__,__mocks__,__fixtures__,fixtures,TestingUtils}/**/*",
+      "packages/*/src/**/*.d.ts",
+      "packages/*/src/**/test-setup.{js,jsx,ts,tsx}"
+    ],
     "catalog": "i18n/translation-template.json"
   }
 }

@@ -202,12 +202,6 @@ describe('Phrase delivery commit conventions', () => {
   const { DEFAULT_CONVENTIONAL_COMMITS_CONFIG } = require(`${nxRoot}/dist/src/command-line/release/config/conventional-commits`);
   const releaseConfig = require('./nx.json').release.conventionalCommits;
   const project = '@redhat-cloud-services/frontend-components-translations';
-  let resolvedConfig;
-
-  beforeAll(async () => {
-    const { default: load } = await import('@commitlint/load');
-    resolvedConfig = await load({}, { cwd: __dirname });
-  });
 
   // These subjects are the delivery protocol emitted by i18n-tooling's Phrase workflow.
   it.each([
@@ -215,10 +209,7 @@ describe('Phrase delivery commit conventions', () => {
     'fix(fr): update Phrase translations for i18n/translation-template.json',
     'fix(zh-CN): update Phrase translations for i18n/translation-template.json',
   ])('accepts and patch-versions %s', async (message) => {
-    const result = await lint(message, resolvedConfig.rules, {
-      plugins: resolvedConfig.plugins,
-      parserOpts: resolvedConfig.parserPreset?.parserOpts,
-    });
+    const result = await lintMessage(message);
     expect(result.errors).toEqual([]);
     expect(result.valid).toBe(true);
 
