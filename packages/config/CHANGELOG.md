@@ -1,3 +1,10 @@
+## 6.14.28 (2026-12-15)
+
+### 🧱 Updated Dependencies
+
+- Updated @redhat-cloud-services/tsc-transform-imports to 1.3.21
+- Updated @redhat-cloud-services/frontend-components-config-utilities to 4.14.13
+
 ## 6.14.27 (2026-12-14)
 
 ### 🧱 Updated Dependencies

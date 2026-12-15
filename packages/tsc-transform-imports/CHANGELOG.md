@@ -1,3 +1,7 @@
+## 1.3.21 (2026-12-15)
+
+This was a version bump only for @redhat-cloud-services/tsc-transform-imports to align it with other projects, there were no code changes.
+
 ## 1.3.20 (2026-12-14)
 
 This was a version bump only for @redhat-cloud-services/tsc-transform-imports to align it with other projects, there were no code changes.
