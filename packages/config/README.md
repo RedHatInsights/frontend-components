@@ -41,6 +41,30 @@
 
 ## Webpack 5
 
+### Development server requirements
+
+The webpack-dev-server 6 development proxy requires Node.js
+`^22.15.0 || ^24.0.0 || >=26.0.0` and webpack >= 5.101.0 (this package
+currently requires webpack ^5.112.2). See the [proxy migration notes](https://github.com/RedHatInsights/frontend-components/tree/master/packages/config-utils#readme)
+for custom route changes. Do not adopt this config major until the new config-utilities
+major is released and a follow-up config release pins it: installing the new
+utilities at the application root does not replace config's nested 4.x dependency.
+
+`fec dev` selects the webpack-dev-server 6 installed with this package by default.
+An explicit `WEBPACK_DEV_SERVER_PACKAGE` still overrides that choice. For direct
+`webpack serve` invocations, ensure the CLI resolves webpack-dev-server 6; a hoisted CLI can instead
+resolve an unrelated webpack-dev-server 5 in a mixed-version workspace. Install
+version 6 at the CLI's resolution root, or set `WEBPACK_DEV_SERVER_PACKAGE` to
+the absolute directory containing the intended webpack-dev-server 6 package.
+For example, before running the application's `webpack serve` command:
+
+```bash
+export WEBPACK_DEV_SERVER_PACKAGE="$(node -p 'require("path").dirname(require.resolve("webpack-dev-server/package.json", { paths: [require.resolve("@redhat-cloud-services/frontend-components-config/package.json")] }))')"
+```
+
+The legacy `_unstableSpdy` option has been removed along with SPDY. Remove it
+and use `https: true` for an HTTPS development server (HTTP/1.1).
+
 In order to use the new version of webpack and its federated modules you'll have to change your run script to use new [`webpack serve`](https://webpack.js.org/configuration/dev-server/).
 ```JS
 > webpack-dev-server -> webpack serve
