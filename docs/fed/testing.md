@@ -4,7 +4,7 @@ Testing and module federation can be tricky. The modules do not exist in your lo
 
 ## Scalprum
 
-The [console.redhat.com](console.redhat.com) is using a library called [scalprum](https://github.com/scalprum/scaffloding) we have developed to manage the asynchronous module loading. Some of the library API will be referenced in following examples.
+The [console.redhat.com](https://console.redhat.com) is using a library called [scalprum](https://github.com/scalprum/scaffloding) we have developed to manage the asynchronous module loading. Some of the library API will be referenced in following examples.
 
 ## Mocking the \_\_scalprum\_\_ object
 
