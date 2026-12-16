@@ -118,6 +118,8 @@
   },
   "scripts": {
     "nx": "nx",
+    "translations:extract": "npm run extract --workspace=@redhat-cloud-services/frontend-components-translations",
+    "translations:test-catalogs": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config i18n/jest.config.cjs --runInBand",
     "build": "nx run-many --target=build --exclude=demo --output-style=stream",
     "check-circular-imports": "nx run-many -t check-circular-imports --exclude=demo --output-style=stream",
     "lint": "nx run-many -t lint --exclude={{name}} --output-style=stream",
