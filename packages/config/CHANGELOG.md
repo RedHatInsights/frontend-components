@@ -1,3 +1,18 @@
+## 6.14.29 (2026-12-16)
+
+### 🩹 Fixes
+
+- **@redhat-cloud-services/frontend-components-config:** remove unused HTML webpack plugins ([#2518](https://github.com/RedHatInsights/frontend-components/pull/2518))
+
+### 🧱 Updated Dependencies
+
+- Updated @redhat-cloud-services/tsc-transform-imports to 1.3.22
+- Updated @redhat-cloud-services/frontend-components-config-utilities to 4.14.14
+
+### ❤️ Thank You
+
+- Egor Shamardin @LightOfHeaven1994
+
 ## 6.14.28 (2026-12-15)
 
 ### 🧱 Updated Dependencies

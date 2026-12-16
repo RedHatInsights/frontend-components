@@ -1,3 +1,9 @@
+## 2.4.24 (2026-12-16)
+
+### 🧱 Updated Dependencies
+
+- Updated @redhat-cloud-services/types to 3.7.23
+
 ## 2.4.23 (2026-12-15)
 
 ### 🧱 Updated Dependencies
