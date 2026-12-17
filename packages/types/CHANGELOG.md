@@ -1,3 +1,13 @@
+## 3.8.0 (2026-12-17)
+
+### 🚀 Features
+
+- **@redhat-cloud-services/types:** type the Chrome FEO message catalog ([#2519](https://github.com/RedHatInsights/frontend-components/pull/2519))
+
+### ❤️ Thank You
+
+- Petr Šimon
+
 ## 3.7.23 (2026-12-16)
 
 This was a version bump only for @redhat-cloud-services/types to align it with other projects, there were no code changes.
