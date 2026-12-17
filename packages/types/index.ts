@@ -183,6 +183,8 @@ export type DrawerPanelActions = {
 };
 
 export interface ChromeAPI {
+  /** Current Frontend Operator messages; empty while unavailable, and absent in older Chrome hosts. */
+  readonly feoMessages?: Readonly<Record<string, string>>;
   /** The locale resolved by Chrome for rendering. */
   locale: 'en' | 'fr' | 'ja' | 'ko' | 'zh-CN';
   /** @deprecated will be removed from useChrome hook */
