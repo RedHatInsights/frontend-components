@@ -7,21 +7,33 @@ import { IntlProvider } from 'react-intl';
 
 const mockStore = configureStore();
 
-const TestWrapper = ({ children, routerProps = { initialEntries: ['/'] }, componentPath, store = mockStore() }) => (
-  <IntlProvider locale="en">
-    <Provider store={store}>
-      <MemoryRouter {...routerProps}>
-        {componentPath ? (
-          <Routes>
-            <Route path={componentPath || '/'}>{children}</Route>
-          </Routes>
-        ) : (
-          children
-        )}
-      </MemoryRouter>
-    </Provider>
-  </IntlProvider>
-);
+const areRoutes = (children) =>
+  React.Children.toArray(children).every(
+    (child) => React.isValidElement(child) && (child.type === Route || (child.type === React.Fragment && areRoutes(child.props.children))),
+  );
+
+const TestWrapper = ({ children, routerProps = { initialEntries: ['/'] }, componentPath, store = mockStore() }) => {
+  // Keep existing nested route declarations working; ordinary components are route elements.
+  const nestedRoutes = componentPath && areRoutes(children);
+
+  return (
+    <IntlProvider locale="en">
+      <Provider store={store}>
+        <MemoryRouter {...routerProps}>
+          {componentPath ? (
+            <Routes>
+              <Route path={componentPath} element={nestedRoutes ? undefined : children}>
+                {nestedRoutes ? children : undefined}
+              </Route>
+            </Routes>
+          ) : (
+            children
+          )}
+        </MemoryRouter>
+      </Provider>
+    </IntlProvider>
+  );
+};
 
 TestWrapper.propTypes = {
   children: PropTypes.element,
