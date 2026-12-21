@@ -1,3 +1,9 @@
+const { TextDecoder, TextEncoder } = require('node:util');
+
+// jsdom does not expose the text encoding globals used at router v7 import time.
+global.TextEncoder ??= TextEncoder;
+global.TextDecoder ??= TextDecoder;
+
 // @ts-nocheck
 
 /* eslint-disable no-unused-vars */

@@ -6,6 +6,7 @@ module.exports = {
   ...nxPreset,
   testEnvironment: 'jsdom',
   moduleNameMapper: {
+    ...(process.env.FEC_TEST_ROUTER === 'v7' ? { '^react-router-dom$': '<rootDir>/../../node_modules/react-router-dom-v7' } : {}),
     '\\.(css|scss)$': 'identity-obj-proxy',
     '^lodash-es$': 'lodash',
     // @patternfly/react-component-groups CJS build incorrectly requires from

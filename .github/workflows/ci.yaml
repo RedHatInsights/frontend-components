@@ -62,6 +62,8 @@ jobs:
         run: npm ci
       - name: Run unit tests
         run: npm run test:unit
+      - name: Test shared navigation on React Router v6 and v7
+        run: npm run test:router-compat
   component-test:
     runs-on: ubuntu-24.04
     needs: install

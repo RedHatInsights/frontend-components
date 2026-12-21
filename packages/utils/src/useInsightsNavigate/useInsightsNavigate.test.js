@@ -1,31 +1,48 @@
-import { renderHook } from '@testing-library/react';
+import '@testing-library/jest-dom';
+
+import { fireEvent, render, screen } from '@testing-library/react';
+import PropTypes from 'prop-types';
+import React from 'react';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import useInsightsNavigate from './useInsightsNavigate';
-import { useNavigate } from 'react-router-dom';
 
-jest.mock('react-router-dom', () => ({
-  useNavigate: jest.fn(),
-}));
+function VulnerabilityDetails({ preview }) {
+  const navigate = useInsightsNavigate('inventory', preview);
+  return (
+    <button type="button" onClick={() => navigate('/system-1?appName=vulnerabilities')}>
+      Open affected system
+    </button>
+  );
+}
 
-describe.skip('useInsightsNavigate', () => {
-  /**
-   * The useAxiosWithPlatformInterceptors has a circular dependency with the useChrome hook.
-   * The frontend components package depends on the utils package and utils package would depends on the frontend components package.
-   * Disabling this test for now.
-   */
-  it('should return a function', () => {
-    useNavigate.mockImplementation(() => undefined);
-    const { result } = renderHook(() => useInsightsNavigate());
+VulnerabilityDetails.propTypes = { preview: PropTypes.bool.isRequired };
 
-    expect(typeof result.current).toEqual('function');
-  });
+function InventoryDetails() {
+  const { search } = useLocation();
+  return (
+    <main>
+      <h1>Inventory system</h1>
+      <output aria-label="Selected application">{new URLSearchParams(search).get('appName')}</output>
+    </main>
+  );
+}
 
-  it('should work', () => {
-    const navigateMock = jest.fn();
-    useNavigate.mockImplementation(() => navigateMock);
-    const { result } = renderHook(() => useInsightsNavigate());
+afterEach(() => {
+  jest.restoreAllMocks();
+});
 
-    result.current('/path');
+it.each(['', '/preview'])('carries the Vulnerability app selection into Inventory (prefix=%s)', async (prefix) => {
+  jest.replaceProperty(window, 'insights', { chrome: { getBundle: () => 'insights' } });
+  render(
+    <MemoryRouter initialEntries={[`${prefix}/insights/vulnerability/cves/sample-cve`]}>
+      <Routes>
+        <Route path={`${prefix}/insights/vulnerability/cves/:id`} element={<VulnerabilityDetails preview={Boolean(prefix)} />} />
+        <Route path={`${prefix}/insights/inventory/system-1`} element={<InventoryDetails />} />
+      </Routes>
+    </MemoryRouter>,
+  );
 
-    expect(navigateMock).toHaveBeenCalled();
-  });
+  fireEvent.click(screen.getByRole('button', { name: 'Open affected system' }));
+  expect(await screen.findByRole('heading', { name: 'Inventory system' })).toBeInTheDocument();
+  expect(screen.getByLabelText('Selected application')).toHaveTextContent('vulnerabilities');
 });
