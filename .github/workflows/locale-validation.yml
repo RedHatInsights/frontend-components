@@ -1,0 +1,71 @@
+name: Validate locale catalogs
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/locale-validation.yml
+      - .github/actions/setup-environment/**
+      - i18n/**
+      - locales/**
+      - packages/*/src/**
+      - packages/*/package.json
+      - packages/translations/project.json
+      - nx.json
+      - package.json
+      - package-lock.json
+      - .npmrc
+      - .nvmrc
+
+permissions: {}
+
+jobs:
+  validate:
+    name: Validate catalogs
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Check out consumer repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-environment # zizmor: ignore[self-repository] -- actionlint v1.7.12 does not support $/ references
+
+      - name: Install consumer dependencies
+        run: npm ci
+
+      # Keep these repository-wide tests outside the Nx release input graph.
+      - name: Test catalog extraction and descriptors
+        run: npm run translations:test-catalogs
+
+      # The reusable workflow references a Bun action that this repository's
+      # Actions policy rejects, even when the caller selects npm.
+      - name: Check out pinned i18n tooling
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: RedHatInsights/i18n-tooling
+          ref: cc3d71a37127e72bd7429a4683e42c61a8f7afeb
+          path: .i18n-tooling
+          persist-credentials: false
+
+      - name: Build the validator and source lint plugin
+        working-directory: .i18n-tooling
+        run: |
+          npm ci
+          npm run build --workspace @redhat-cloud-services/i18n-pipeline
+          npm run build --workspace @redhat-cloud-services/eslint-plugin-i18n
+
+      - name: Check out the pull request base
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .i18n-base
+          persist-credentials: false
+
+      - name: Run locale validation
+        run: |
+          base_dir=$(mktemp -d "$RUNNER_TEMP/i18n-validation.XXXXXX")
+          mv .i18n-base "$base_dir/base"
+          node .i18n-tooling/packages/i18n-pipeline/dist/cli.js validate-ci \
+            --mode error --config i18n/catalog-validation.json --base-root "$base_dir/base"
