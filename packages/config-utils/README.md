@@ -4,6 +4,17 @@
 
 Essential webpack configuration utilities for Red Hat Cloud Services applications, providing module federation, development proxy setup, and PatternFly integration.
 
+The development proxy requires webpack-dev-server 6, Node.js
+`^22.15.0 || ^24.0.0 || >=26.0.0` and webpack ^5.112.2. webpack-dev-server
+itself requires Node >= 22.15.0; its http-proxy-middleware 4 dependency excludes
+Node 23 and 25. Custom proxy options use http-proxy-middleware 4: use
+`on.proxyReq`/`on.proxyRes` instead of `onProxyReq`/`onProxyRes`, and migrate
+removed `bypass` callbacks to `setupMiddlewares` or a path filter.
+
+In a mixed-version workspace, ensure the CLI resolves webpack-dev-server 6
+rather than a hoisted version 5; see the config package's development server
+requirements for `WEBPACK_DEV_SERVER_PACKAGE`.
+
 ## 🚀 Quick Start
 
 ```bash

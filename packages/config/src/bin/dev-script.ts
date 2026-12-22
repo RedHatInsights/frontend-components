@@ -114,7 +114,11 @@ async function devScript(
       stdio: [process.stdout, process.stdout, process.stdout],
       cwd,
       shell: true,
-      env: { ...process.env, NODE_OPTIONS: mergedNodeOptions },
+      env: {
+        ...process.env,
+        NODE_OPTIONS: mergedNodeOptions,
+        WEBPACK_DEV_SERVER_PACKAGE: process.env.WEBPACK_DEV_SERVER_PACKAGE || resolve(require.resolve('webpack-dev-server/package.json'), '..'),
+      },
     });
     if (fecConfig.interceptChromeConfig === true) {
       const interceptorServerPath = resolve(__dirname, './csc-interceptor-server.js');
