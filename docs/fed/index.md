@@ -47,7 +47,7 @@ plugins.push(
 
 If you change `exposes` or `moduleName` prop you have to update config accordingly. 
 
-(If you are using shared config you can skip to [Change exporting of your app](/RedHatInsights/insights-chrome/blob/master/docs/migrationGuide.md#Change-exporting-of-your-app))
+(If you are using shared config you can skip to [Change exporting of your app](https://github.com/RedHatInsights/insights-chrome/blob/master/docs/migrationGuide.md#Change-exporting-of-your-app))
 If you want to have full control over what is used you can define your own federated module
 
 ```
