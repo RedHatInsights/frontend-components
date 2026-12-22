@@ -7,14 +7,15 @@ import { IntlProvider } from 'react-intl';
 
 const mockStore = configureStore();
 
-const areRoutes = (children) =>
-  React.Children.toArray(children).every(
-    (child) => React.isValidElement(child) && (child.type === Route || (child.type === React.Fragment && areRoutes(child.props.children))),
-  );
+const flattenElements = (children) =>
+  React.Children.toArray(children)
+    .filter(React.isValidElement)
+    .flatMap((child) => (child.type === React.Fragment ? flattenElements(child.props.children) : [child]));
 
 const TestWrapper = ({ children, routerProps = { initialEntries: ['/'] }, componentPath, store = mockStore() }) => {
-  // Keep existing nested route declarations working; ordinary components are route elements.
-  const nestedRoutes = componentPath && areRoutes(children);
+  // Match Router's treatment of placeholders without dropping fragments used as content.
+  const elements = componentPath ? flattenElements(children) : [];
+  const nestedRoutes = elements.length > 0 && elements.every((element) => element.type === Route);
 
   return (
     <IntlProvider locale="en">
