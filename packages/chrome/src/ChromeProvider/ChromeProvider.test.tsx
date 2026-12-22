@@ -18,7 +18,7 @@ describe('ChromeProvider', () => {
   });
 
   test('should mount and trigger init API call', async () => {
-    getSpy.mockResolvedValueOnce([]);
+    getSpy.mockResolvedValueOnce([]).mockResolvedValueOnce({ favoritePages: [], lastVisitedPages: [], visitedBundles: {} });
     postSpy.mockResolvedValueOnce([]);
     await act(async () => {
       await render(

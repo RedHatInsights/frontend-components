@@ -25,7 +25,7 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-redux": "^7.0.0 || ^8.0.0 || ^9.0.0",
-    "react-router-dom": "^5.0.0 || ^6.0.0"
+    "react-router-dom": "^5.0.0 || ^6.0.0 || ^7.18.7"
   },
   "dependencies": {
     "@redhat-cloud-services/frontend-components-translations": "^5.0.4",

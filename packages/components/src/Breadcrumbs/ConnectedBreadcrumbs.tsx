@@ -1,51 +1,58 @@
-import React from 'react';
-import { useEffect } from 'react';
-// FIXME: REMOVE this component
-// @ts-ignore
-import { useHistory, useLocation, useRouteMatch } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import * as router from 'react-router-dom';
 import Breadcrumbs, { BreadcrumbItem, BreadcrumbsProps } from './Breadcrumbs';
 
 export interface ConnectedBreadcrumbsProps extends BreadcrumbsProps {
   mappings?: { [key: string]: string };
 }
 
-/**
- * @deprecated
- *
- * Breadcrumbs from FE component shouldn't be used anymore.
- *
- * Use <a href="https://www.patternfly.org/v4/components/breadcrumb" target="_blank">Breadcrumbs</a> from PF repository.
- */
+// Keep the existing v5 path without asking Webpack for exports absent in v6/v7.
+const useLegacyHistory = Reflect.get(router, 'useHistory') as (() => { go: (delta: number) => void }) | undefined;
+const useLegacyRouteMatch = Reflect.get(router, 'useRouteMatch') as (() => { path: string }) | undefined;
+const useModernNavigate = Reflect.get(router, 'useNavigate') as typeof router.useNavigate;
+
+interface ConnectedTrail {
+  items: React.ReactNode[];
+  go: (delta: number) => void;
+}
+
+function useModernTrail({ current, mappings }: ConnectedBreadcrumbsProps): ConnectedTrail {
+  const { pathname } = router.useLocation();
+  const navigate = useModernNavigate();
+  const segments = pathname.split('/').filter(Boolean).slice(1);
+  return {
+    items: !current && mappings ? segments.map((segment, key) => mappings[key] || segment) : [...segments.slice(0, -1), current],
+    go: navigate,
+  };
+}
+
+function useLegacyTrail({ current, mappings }: ConnectedBreadcrumbsProps): ConnectedTrail {
+  const history = useLegacyHistory!();
+  const match = useLegacyRouteMatch!();
+  const { pathname } = router.useLocation();
+  if (!current && mappings) {
+    const root = match.path.split('/').slice(2);
+    const rest = pathname.substring(match.path.length).split('/').slice(1);
+    return { items: [...root, ...rest.map((item, key) => mappings[key] || item)], go: (delta) => history.go(delta) };
+  }
+  return { items: [...pathname.split('/').slice(2, -1), current], go: (delta) => history.go(delta) };
+}
+
+const useConnectedTrail = useLegacyHistory && useLegacyRouteMatch ? useLegacyTrail : useModernTrail;
+
+/** @deprecated Use PatternFly Breadcrumb directly. */
 const ConnectedBreadcrumbs = (props: ConnectedBreadcrumbsProps) => {
-  const history = useHistory();
-  const location = useLocation();
-  const match = useRouteMatch();
+  const { items, go } = useConnectedTrail(props);
   useEffect(() => {
     console.warn('This component will be removed in future release (next month March), do not use it anymore!');
   }, []);
 
-  const onNavigate = (_event: React.MouseEvent, _item: string, key: number) => {
-    history.go(-key);
-  };
-
-  const calculateBreadcrumbs = (): (string | React.ReactNode)[] => {
-    const { current, mappings } = props;
-    if (!current && mappings) {
-      const root = match.path.split('/').slice(2);
-      const rest = location.pathname.substring(match.path.length).split('/').slice(1);
-      return [...root, ...rest.map((item, key) => mappings[key] || item)];
-    } else {
-      return [...location.pathname.split('/').slice(2, -1), current];
-    }
-  };
-
-  const mappedBreadcrumbs = calculateBreadcrumbs() || [];
   return (
     <Breadcrumbs
       {...props}
-      items={mappedBreadcrumbs.slice(0, -1).map((item) => ({ title: item, navigate: item }) as unknown as BreadcrumbItem)}
-      onNavigate={onNavigate}
-      current={mappedBreadcrumbs.slice(-1)[0]}
+      items={items.slice(0, -1).map((item) => ({ title: item, navigate: item }) as unknown as BreadcrumbItem)}
+      onNavigate={(_event, _item, key) => go(-key)}
+      current={items.slice(-1)[0]}
     />
   );
 };
