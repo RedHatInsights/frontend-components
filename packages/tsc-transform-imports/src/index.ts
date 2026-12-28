@@ -111,6 +111,11 @@ function iconImportLiteral(icon: string) {
   }
 }
 
+// Types do not exist at runtime, so there is no module to import them from in the JS output.
+function isTypeOnlySpecifier(node: ts.Node) {
+  return ts.isImportSpecifier(node) && node.isTypeOnly;
+}
+
 function createIconDynamicImports(nodeFactory: ts.NodeFactory, iconNames: string[]) {
   const imports = iconNames.map((icon) => {
     const importLiteral = iconImportLiteral(icon);
@@ -130,6 +135,10 @@ function createDynamicReactCoreImports(nodeFactory: ts.NodeFactory, node: ts.Imp
   node.importClause;
   // get all named imports
   node.importClause?.namedBindings?.forEachChild((node) => {
+    if (isTypeOnlySpecifier(node)) {
+      return;
+    }
+
     if (node.getChildCount() > 1) {
       importNames.push([node.getChildAt(0).getFullText().trim(), node.getFullText().trim()]);
     } else {
@@ -192,10 +201,19 @@ const transformer: ts.TransformerFactory<ts.Node> = (context) => (rootNode) => {
       (/@patternfly\/react-(core|icons|tokens)'$/.test(node.moduleSpecifier.getText()) ||
         /@patternfly\/react-(core|icons|tokens)\/'$/.test(node.moduleSpecifier.getText()))
     ) {
+      // import type { Foo } from '@patternfly/react-core', TypeScript removes it
+      if (node.importClause?.isTypeOnly) {
+        return node;
+      }
+
       if (node.moduleSpecifier.getText().includes('react-icons')) {
         const importNames: string[] = [];
         // get all named imports
         node.importClause?.namedBindings?.forEachChild((node) => {
+          if (isTypeOnlySpecifier(node)) {
+            return;
+          }
+
           importNames.push(node.getFullText().trim());
         });
         // create new icon import nodes
